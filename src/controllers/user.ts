@@ -3,6 +3,7 @@ import { User } from "../models/user.js";
 import { NewUserRequestBody } from "../types/types.js";
 import { TryCatch } from "../middlewares/error.js";
 import ErrorHandler from "../utils/utility-class.js";
+import { sendOnboadingMail } from "../utils/emails.js";
 
 export const newUser = TryCatch(
   async (
@@ -31,6 +32,7 @@ export const newUser = TryCatch(
       _id,
       dob: new Date(dob),
     });
+    await sendOnboadingMail(user.email,user.name);
 
     return res.status(201).json({
       success: true,

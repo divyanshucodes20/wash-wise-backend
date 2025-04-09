@@ -1,15 +1,10 @@
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { Redis } from "ioredis";
 import mongoose, { Document } from "mongoose";
-import { redis, resend } from "../app.js";
+import { redis} from "../app.js";
 import { Product } from "../models/product.js";
 import { Review } from "../models/review.js";
-import { InvalidateCacheProps, OrderItemType } from "../types/types.js";
-import { ReUsableProduct } from "../models/reUsable.js";
-import { ProductQuery } from "../models/query.js";
-import { UserPayment } from "../models/userPayment.js";
-import { sendProductDeletionEmailDueToShortage } from "./emails.js";
-import { User } from "../models/user.js";
+import { InvalidateCacheProps} from "../types/types.js";
 
 
 
@@ -91,8 +86,6 @@ export const invalidateCache = async ({
   userId,
   orderId,
   productId,
-  reUsableProduct,
-  reUsableProductId
 }: InvalidateCacheProps) => {
   if (review) {
     await redis.del([`reviews-${productId}`]);
@@ -112,20 +105,6 @@ export const invalidateCache = async ({
 
     await redis.del(productKeys);
   }
-  if(reUsableProduct){
-    const productKeys: string[] = [
-      "latest-reusable-products",
-      "reusable-categories",
-      "all-resuable-products",
-    ];
-
-    if (typeof reUsableProductId === "string") productKeys.push(`reusable-product-${reUsableProductId}`);
-
-    if (typeof reUsableProductId === "object")
-      reUsableProductId.forEach((i) => productKeys.push(`reusable-product-${i}`));
-
-    await redis.del(productKeys);
-  }
   if (order) {
     const ordersKeys: string[] = [
       "all-orders",
@@ -142,42 +121,6 @@ export const invalidateCache = async ({
       "admin-bar-charts",
       "admin-line-charts",
     ]);
-  }
-};
-export const checkStockOfReUsableProductAndDelete = async (
-  productId: string,
-  quantity: number
-) => {
-  const product = await ReUsableProduct.findById(productId);
-
-  if (!product) return;
-
-  if (product.productDetails?.stock === quantity) {
-    const ids = product.productDetails?.photos.map((photo) => photo.public_id);
-
-    if (ids && ids.length > 0) {
-      await deleteFromCloudinary(ids);
-    }
-    const user=await User.findById(product.userId);
-    sendProductDeletionEmailDueToShortage(user?.email!, product.productDetails?.name!);
-    await product.deleteOne();
-  } else {
-    product.productDetails!.stock -= quantity;
-    await product.save();
-  }
-
-  await invalidateCache({
-    reUsableProduct: true,
-    reUsableProductId: String(product._id),
-  });
-};
-export const reduceStock = async (orderItems: OrderItemType[]) => {
-  for (let i = 0; i < orderItems.length; i++) {
-    const order = orderItems[i];
-    const product = await Product.findById(order.productId);
-    if (!product) throw new Error("Product Not Found");
-    product.stock -= order.quantity;
-    await product.save();
   }
 };
 
@@ -246,53 +189,3 @@ export const getChartData = ({
 
   return data;
 };
-
-
-export const sendNotificationEmail = async (email: string, productName: string) => {
-  try {
-    await resend.emails.send({
-      from: "ShopSphere <no-reply@divyanshucodings.live>",
-      to: email,
-      subject: "Product Back in Stock!",
-      html: `<p>The product <b>${productName}</b> is now back in stock! Order now before it runs out again.</p>`,
-    });
-  } catch (error) {
-    console.error(`Failed to send notification email to ${email}:`, error);
-  }
-};
-
-
-export const sendQueryRejectionEmail = async (email: string,productName:string) => {
-   
-try {
- 
-  await resend.emails.send({
-    from: "ShopSphere <no-reply@divyanshucodings.live>",
-    to: email,
-    subject: "Query Rejected",
-    html: `<p>Your query regarding the product <b>${productName}</b> has been rejected.Sorry we are not forwarding your product to our shop</p>`,
-  });
-} catch (error) {
-  console.error(`Failed to send notification email to ${email}:`, error);
-}
-
-
-}
-
-export const sendProductAcceptanceEmail = async (email: string,productName:string) => {
-   
-  try {
-   
-    await resend.emails.send({
-    from: "ShopSphere <no-reply@divyanshucodings.live>",
-    to: email,
-    subject: "Product Accepted",
-    html: `<p>Congratulations! Your product <b>${productName}</b> has been accepted and will be forwarded to our shop 
-    Please send your bank details by contacting us from the contact us page to get your payment
-    when your product is sold.Please set subject as "Payment Details" and send your bank details in the message body.Thank you!
-    </p>`,});
-  } catch (error) {
-    console.error(`Failed to send notification email to ${email}:`, error);
-  }
-    
-}
