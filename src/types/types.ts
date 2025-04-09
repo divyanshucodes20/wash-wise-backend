@@ -13,7 +13,6 @@ export interface NewProductRequestBody {
   name: string;
   category: string;
   price: number;
-  stock: number;
   description: string;
 }
 
@@ -89,31 +88,9 @@ export interface NewOrderRequestBody {
   shippingInfo: ShippingInfoType;
   user: string;
   subtotal: number;
-  tax: number;
   shippingCharges: number;
   discount: number;
   total: number;
   orderItems: OrderItemType[];
-}
-export interface NewReUsableProductRequestBody {
-  userId: string;
-  productDetails: {
-    name: string;
-    category: string;
-    description: string;
-    price: number;
-    stock: number;
-  };
-  commission?: number;
-}
-export interface NewQueryRequestBody {
-    name: string;
-    category: string;
-    price: number;
-    stock: number;
-    description: string;
-    pickupAddress: string;
-    pickupCity: string;
-    pickupPostalCode: string;
 }
 
