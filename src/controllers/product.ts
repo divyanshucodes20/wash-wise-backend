@@ -13,7 +13,6 @@ import {
   deleteFromCloudinary,
   findAverageRatings,
   invalidateCache,
-  sendNotificationEmail,
   uploadToCloudinary,
 } from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";

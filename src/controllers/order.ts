@@ -3,7 +3,7 @@ import { redis, redisTTL } from "../app.js";
 import { TryCatch } from "../middlewares/error.js";
 import { Order } from "../models/order.js";
 import { NewOrderRequestBody } from "../types/types.js";
-import { checkStockOfReUsableProductAndDelete, invalidateCache, reduceStock } from "../utils/features.js";
+import { invalidateCache} from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";
 
 export const myOrders = TryCatch(async (req, res, next) => {
