@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Contact } from "../models/contact.js";
 import nodemailer from "nodemailer";
+export const adminGmail = process.env.GMAIL_USER;
 
 // Save the contact form submission
 export const submitContactForm = async (req: Request, res: Response) => {
@@ -26,7 +27,7 @@ export const submitContactForm = async (req: Request, res: Response) => {
 
     const mailOptions = {
       from: email,
-      to: process.env.GMAIL_USER,
+      to: adminGmail,
       subject: `New Contact Form Submission: ${subject}`,
       text: `You have a new contact form submission:\n\nName: ${name}\nEmail: ${email}\nMessage: ${message}`,
     };

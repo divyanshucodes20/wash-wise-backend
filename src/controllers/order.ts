@@ -2,12 +2,14 @@ import { Request } from "express";
 import { redis, redisTTL } from "../app.js";
 import { TryCatch } from "../middlewares/error.js";
 import { Order } from "../models/order.js";
-import { NewOrderRequestBody } from "../types/types.js";
-import { invalidateCache} from "../utils/features.js";
+import { NewOrderRequestBody, OrderItemType } from "../types/types.js";
+import {orderDeletionEmail,orderPlacedEmail,orderPaymentSuccessEmail,orderShippedEmail,newOrderReceivedEmail} from "../utils/emails.js"
+import { invalidateCache, uploadToCloudinary} from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";
+import { User } from "../models/user.js";
 
 export const myOrders = TryCatch(async (req, res, next) => {
-  const { id: user } = req.query;
+  const { user } = req.query;
 
   const key = `my-orders-${user}`;
 
@@ -17,7 +19,7 @@ export const myOrders = TryCatch(async (req, res, next) => {
 
   if (orders) orders = JSON.parse(orders);
   else {
-    orders = await Order.find({ user });
+    orders = await Order.find({ user }).populate("user", "name email");
     await redis.setex(key, redisTTL, JSON.stringify(orders));
   }
   return res.status(200).json({
@@ -35,7 +37,7 @@ export const allOrders = TryCatch(async (req, res, next) => {
 
   if (orders) orders = JSON.parse(orders);
   else {
-    orders = await Order.find().populate("user", "name");
+    orders = await Order.find().populate("user", "name email");
     await redis.setex(key, redisTTL, JSON.stringify(orders));
   }
   return res.status(200).json({
@@ -53,7 +55,7 @@ export const getSingleOrder = TryCatch(async (req, res, next) => {
 
   if (order) order = JSON.parse(order);
   else {
-    order = await Order.findById(id).populate("user", "name");
+    order = await Order.findById(id).populate("user", "name email");
 
     if (!order) return next(new ErrorHandler("Order Not Found", 404));
 
@@ -70,37 +72,57 @@ export const newOrder = TryCatch(
     const {
       shippingInfo,
       orderItems,
-      user,
+      userId,
       subtotal,
       shippingCharges,
       discount,
       total,
+      paymentRefId,
+      paymentStatus,
     } = req.body;
+    const paymentScreenShot = req.files as Express.Multer.File[]|undefined;
 
-    if (!shippingInfo || !orderItems || !user || !subtotal || !total) {
+    if (!shippingInfo || !orderItems || !userId || !subtotal || !total) {
       return next(new ErrorHandler("Please Enter All Fields", 400));
+    }
+    if(!paymentRefId || !paymentStatus || !paymentScreenShot){
+      return next(new ErrorHandler("Please Enter Payment Details", 400));
     }
 
     if (orderItems.length === 0) {
       return next(new ErrorHandler("Please Add Items to Order", 400));
     }
+    const ssUrl=await uploadToCloudinary(paymentScreenShot);
     // Create the order
     const order = await Order.create({
       shippingInfo,
       orderItems,
-      user,
+      userId,
       subtotal,
       shippingCharges,
       discount,
       total,
+      paymentRefId,
+      paymentStatus,
+      paymentScreenShot: ssUrl,
     });
-
+    const sanitizedItems: OrderItemType[] = order.orderItems.map((item) => ({
+      name: item.name ?? "Unknown Item",
+      photo: item.photo ?? "",
+      price: item.price ?? 0,
+      quantity: item.quantity ?? 1,
+      productId: item.productId?.toString() ?? "unknown",
+    }));
+    const user=await User.findById(userId);
+    if (!user) return next(new ErrorHandler("User Not Found", 404));
+    await newOrderReceivedEmail(user.name, user.email, sanitizedItems);    
+    await orderPlacedEmail(user.email, order._id.toString())
     // Invalidate cache for relevant entities
     await invalidateCache({
       product: true,
       order: true,
       admin: true,
-      userId: user,
+      userId,
       productId: order.orderItems.map((i) => String(i.productId)),
     });
 
@@ -123,6 +145,9 @@ export const processOrder = TryCatch(async (req, res, next) => {
   switch (order.status) {
     case "Processing":
       order.status = "Shipped";
+      const user=await User.findById(order.user);
+      if (!user) return next(new ErrorHandler("User Not Found", 404));
+      await orderShippedEmail(user.email, order._id.toString())
       break;
     case "Shipped":
       order.status = "Delivered";
@@ -154,7 +179,47 @@ export const deleteOrder = TryCatch(async (req, res, next) => {
   const order = await Order.findById(id);
   if (!order) return next(new ErrorHandler("Order Not Found", 404));
 
+  const user=await User.findById(order.user);
+  if (!user) return next(new ErrorHandler("User Not Found", 404));
   await order.deleteOne();
+  const sanitizedItems: OrderItemType[] = order.orderItems.map((item) => ({
+    name: item.name ?? "Unknown Item",
+    photo: item.photo ?? "",
+    price: item.price ?? 0,
+    quantity: item.quantity ?? 1,
+    productId: item.productId?.toString() ?? "unknown",
+  }));
+  await orderDeletionEmail(user.name,user.email,order._id.toString(),sanitizedItems);
+
+  await invalidateCache({
+    product: false,
+    order: true,
+    admin: true,
+    userId: order.user,
+    orderId: String(order._id),
+  });
+
+
+  return res.status(200).json({
+    success: true,
+    message: "Order Deleted Successfully",
+  });
+});
+export const confirmPayment = TryCatch(async (req, res, next) => {
+  const { id } = req.params;
+
+  const order = await Order.findById(id);
+
+  if (!order) return next(new ErrorHandler("Order Not Found", 404));
+
+  if(order.paymentStatus==="Completed"){
+    return next(new ErrorHandler("Payment Already Confirmed", 400));
+  }
+  order.paymentStatus = "Completed";
+  await order.save();
+  const user=await User.findById(order.user);
+  if (!user) return next(new ErrorHandler("User Not Found", 404));
+  await orderPaymentSuccessEmail(user.email, order._id.toString())
 
   await invalidateCache({
     product: false,
@@ -166,6 +231,6 @@ export const deleteOrder = TryCatch(async (req, res, next) => {
 
   return res.status(200).json({
     success: true,
-    message: "Order Deleted Successfully",
+    message: "Order Processed Successfully",
   });
 });

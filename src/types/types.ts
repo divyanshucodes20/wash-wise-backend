@@ -67,11 +67,14 @@ export type ShippingInfoType = {
 
 export interface NewOrderRequestBody {
   shippingInfo: ShippingInfoType;
-  user: string;
+  userId: string;
   subtotal: number;
   shippingCharges: number;
   discount: number;
   total: number;
   orderItems: OrderItemType[];
+  paymentStatus: "Pending" | "Completed";
+  paymentScreenShot: string;
+  paymentRefId: string;
 }
 

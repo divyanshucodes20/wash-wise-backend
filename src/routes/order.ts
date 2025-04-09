@@ -2,6 +2,7 @@ import express from "express";
 import { adminOnly } from "../middlewares/auth.js";
 import {
   allOrders,
+  confirmPayment,
   deleteOrder,
   getSingleOrder,
   myOrders,
@@ -25,5 +26,6 @@ app
   .get(getSingleOrder)
   .put(adminOnly, processOrder)
   .delete(adminOnly, deleteOrder);
+app.put("/confirm/:id", adminOnly, confirmPayment);
 
 export default app;

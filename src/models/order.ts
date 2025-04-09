@@ -65,6 +65,17 @@ const schema = new mongoose.Schema(
         },
       },
     ],
+    paymentStatus: {
+      type: String,
+      enum: ["Pending", "Completed"],
+      default: "Pending",
+    },
+    paymentScreenShot: {
+      type: String,
+    },
+    paymentRefId:{
+      type: String,
+    }
   },
   {
     timestamps: true,

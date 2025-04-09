@@ -3,7 +3,6 @@ import { connectDB, connectRedis } from "./utils/features.js";
 import { errorMiddleware } from "./middlewares/error.js";
 import { config } from "dotenv";
 import morgan from "morgan";
-import Stripe from "stripe";
 import cors from "cors";
 import { v2 as cloudinary } from "cloudinary";
 import { Resend } from 'resend';
@@ -21,7 +20,6 @@ config({
 
 const port = process.env.PORT || 4000;
 const mongoURI = process.env.MONGO_URI || "";
-const stripeKey = process.env.STRIPE_KEY || "";
 const redisURI = process.env.REDIS_URI || "";
 const clientURL = process.env.CLIENT_URL || "";
 export const redisTTL = process.env.REDIS_TTL || 60 * 60 * 4;
@@ -36,8 +34,6 @@ cloudinary.config({
   api_key: process.env.CLOUD_API_KEY,
   api_secret: process.env.CLOUD_API_SECRET,
 });
-
-export const stripe = new Stripe(stripeKey);
 
 const app = express();
 
