@@ -22,10 +22,6 @@ const schema = new mongoose.Schema(
       type: Number,
       required: [true, "Please enter Price"],
     },
-    stock: {
-      type: Number,
-      required: [true, "Please enter Stock"],
-    },
     category: {
       type: String,
       required: [true, "Please enter Category"],

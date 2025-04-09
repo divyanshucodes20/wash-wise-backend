@@ -17,10 +17,7 @@ import {
   uploadToCloudinary,
 } from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";
-import Notification from "../models/notification.js";
-// import { faker } from "@faker-js/faker";
 
-// Revalidate on New,Update,Delete Product & on New Order
 export const getlatestProducts = TryCatch(async (req, res, next) => {
   let products;
 
@@ -96,7 +93,7 @@ export const getSingleProduct = TryCatch(async (req, res, next) => {
 
 export const newProduct = TryCatch(
   async (req: Request<{}, {}, NewProductRequestBody>, res, next) => {
-    const { name, price, stock, category, description } = req.body;
+    const { name, price, category, description } = req.body;
     const photos = req.files as Express.Multer.File[] | undefined;
 
     if (!photos) return next(new ErrorHandler("Please add Photo", 400));
@@ -107,7 +104,7 @@ export const newProduct = TryCatch(
     if (photos.length > 5)
       return next(new ErrorHandler("You can only upload 5 Photos", 400));
 
-    if (!name || !price || !stock || !category || !description)
+    if (!name || !price || !category || !description)
       return next(new ErrorHandler("Please enter All Fields", 400));
 
     // Upload Here
@@ -118,7 +115,6 @@ export const newProduct = TryCatch(
       name,
       price,
       description,
-      stock,
       category: category.toLowerCase(),
       photos: photosURL,
     });
@@ -134,7 +130,7 @@ export const newProduct = TryCatch(
 
 export const updateProduct = TryCatch(async (req, res, next) => {
   const { id } = req.params;
-  const { name, price, stock, category, description } = req.body;
+  const { name, price, category, description } = req.body;
   const photos = req.files as Express.Multer.File[] | undefined;
 
   const product = await Product.findById(id);
@@ -153,24 +149,6 @@ export const updateProduct = TryCatch(async (req, res, next) => {
 
   if (name) product.name = name;
   if (price) product.price = price;
-  if (stock !== undefined) {
-    // Check if stock is updated and notify users if stock goes from 0 to >0
-    if (product.stock === 0 && stock > 0) {
-      // Find notifications related to this product
-      const notifications = await Notification.find({ productId: id });
-
-      // Send notifications to users
-      if (notifications.length > 0) {
-        const emailPromises = notifications.map(async (notification: any) => {
-          await sendNotificationEmail(notification.email, product.name);
-        });
-        await Promise.all(emailPromises);
-        await Notification.deleteMany({ productId: id });
-      }
-    }
-
-    product.stock = stock;
-  }
   if (category) product.category = category;
   if (description) product.description = description;
 
@@ -195,12 +173,6 @@ export const deleteProduct = TryCatch(async (req, res, next) => {
   const ids = product.photos.map((photo) => photo.public_id);
 
   await deleteFromCloudinary(ids);
-
-  const notifications = await Notification.find({ productId: req.params.id });
-
-  if (notifications.length > 0) await Notification.deleteMany({ productId: req.params.id });
- 
-  
 
   await product.deleteOne();
 
