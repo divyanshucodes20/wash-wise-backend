@@ -2,119 +2,146 @@ import { resend } from "../app.js";
 import { adminGmail } from "../controllers/contact.js";
 import { OrderItemType } from "../types/types.js";
 
+const baseStyles = `
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    padding: 20px;
+    background-color: #fff8f1;
+    border-radius: 10px;
+    border: 1px solid #f0e6dc;
+    max-width: 600px;
+    margin: auto;
+`;
+const headingStyle = `color: #b76e79; font-size: 24px; margin-bottom: 10px;`;
+const paragraphStyle = `font-size: 16px; line-height: 1.5;`;
+const listStyle = `font-size: 16px; margin-top: 10px;`;
+
 export const sendOnboadingMail = async (email: string, userName: string) => {
     try {
         await resend.emails.send({
-            from: "CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: email,
-            subject: "Welcome to CraftsHeaven!",
-            html: `<h1>Welcome to CraftsHeaven, ${userName}!</h1>
-            <p>We are thrilled to have you on board. Get ready to explore a world of creativity and craftsmanship.</p>
-            <p>Thank you for joining us!</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,    
+            subject: "Welcome to WhySoCrafty!",
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Welcome to WhySoCrafty, ${userName}!</h1>
+                <p style="${paragraphStyle}">We are thrilled to have you on board. Get ready to explore a world of creativity and craftsmanship.</p>
+                <p style="${paragraphStyle}">Thank you for joining us!</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
     } catch (error) {
         console.error(`Failed to send notification email to ${email}:`, error);
     }
 }
+
 export const orderPlacedEmail = async (email: string, orderId: string) => {
-    try{
+    try {
         await resend.emails.send({
-            from: "CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: email,
             subject: "Order Confirmation",
-            html: `<h1>Order Confirmation</h1>
-            <p>Dear Customer,</p>
-            <p>Thank you for your order! Your order ID is <strong>${orderId}</strong>.</p>
-            <p>We first need to confirm your payment. Once confirmed, we will process your order and send you a confirmation email.</p>
-            <p>If you have any questions, feel free to reach out to us.</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Order Confirmation</h1>
+                <p style="${paragraphStyle}">Dear Customer,</p>
+                <p style="${paragraphStyle}">Thank you for your order! Your order ID is <strong>${orderId}</strong>.</p>
+                <p style="${paragraphStyle}">We first need to confirm your payment. Once confirmed, we will process your order and send you a confirmation email.</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
-    }catch (error) {
+    } catch (error) {
         console.error(`Failed to send notification email to ${email}:`, error);
     }
 }
+
 export const orderShippedEmail = async (email: string, orderId: string) => {
-    try{
+    try {
         await resend.emails.send({
-            from:"CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: email,
             subject: "Order Shipped",
-            html: `<h1>Order Shipped</h1>
-            <p>Dear Customer,</p>
-            <p>Your order with ID <strong>${orderId}</strong> has been shipped!</p>
-            <p>You can track your order using my orders in our website.</p>
-            <p>If you have any questions, feel free to reach out to us.</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Order Shipped</h1>
+                <p style="${paragraphStyle}">Dear Customer,</p>
+                <p style="${paragraphStyle}">Your order with ID <strong>${orderId}</strong> has been shipped!</p>
+                <p style="${paragraphStyle}">You can track your order using "My Orders" on our website.</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
-    }
-    catch (error) {
+    } catch (error) {
         console.error(`Failed to send notification email to ${email}:`, error);
     }
 }
+
 export const orderPaymentSuccessEmail = async (email: string, orderId: string) => {
-    try{
+    try {
         await resend.emails.send({
-            from:"CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: email,
             subject: "Payment Successful",
-            html: `<h1>Payment Successful</h1>
-            <p>Dear Customer,</p>
-            <p>Your payment for order ID <strong>${orderId}</strong> has been successfully processed.</p>
-            <p>We will begin processing your order shortly.</p>
-            <p>If you have any questions, feel free to reach out to us.</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Payment Successful</h1>
+                <p style="${paragraphStyle}">Dear Customer,</p>
+                <p style="${paragraphStyle}">Your payment for order ID <strong>${orderId}</strong> has been successfully processed.</p>
+                <p style="${paragraphStyle}">We will begin processing your order shortly.</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
-    }
-    catch (error) {
+    } catch (error) {
         console.error(`Failed to send notification email to ${email}:`, error);
     }
 }
-export const newOrderReceivedEmail = async (userName:string,userEmail:string,orderItems:OrderItemType[]) => {
-    try{
+
+export const newOrderReceivedEmail = async (userName: string, userEmail: string, orderItems: OrderItemType[]) => {
+    try {
         await resend.emails.send({
-            from:"CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: adminGmail || "divyanshuimp20@gmail.com",
             subject: "New Order Received",
-            html: `<h1>New Order Received</h1>
-            <p>Dear Admin,</p>
-            <p>You have received a new order from ${userName} with (${userEmail}).</p>
-            <p>Order Details:</p>
-            <ul>
-                ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
-            </ul>
-            <p>Thank you for your attention!</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">New Order Received</h1>
+                <p style="${paragraphStyle}">Dear Admin,</p>
+                <p style="${paragraphStyle}">You have received a new order from ${userName} (${userEmail}).</p>
+                <p style="${paragraphStyle}">Order Details:</p>
+                <ul style="${listStyle}">
+                    ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
+                </ul>
+                <p style="${paragraphStyle}">Thank you for your attention!</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
-    }
-    catch (error) {
+    } catch (error) {
         console.error(`Failed to send notification email`, error);
     }
 }
-export const orderDeletionEmail = async (userName:string,userEmail:string,orderId:string,orderItems:OrderItemType[]) => {
-    try{
+
+export const orderDeletionEmail = async (userName: string, userEmail: string, orderId: string, orderItems: OrderItemType[]) => {
+    try {
         await resend.emails.send({
-            from:"CraftsHeaven <no-reply@divyanshucodings.live>",
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
             to: userEmail,
             subject: "Order Deleted",
-            html: `<h1>Order Deleted</h1>
-            <p>Dear ${userName},</p>
-            <p>Your order with ID <strong>${orderId}</strong> has been deleted by our side due to unsuccessful payment or other reasons.</p>
-            <p>Order Details:</p>
-            <ul>
-                ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
-            </ul>
-            <p>If you have any questions, feel free to reach out to us.</p>
-            <p>Best regards,</p>
-            <p>The CraftsHeaven Team</p>`,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Order Deleted</h1>
+                <p style="${paragraphStyle}">Dear ${userName},</p>
+                <p style="${paragraphStyle}">Your order with ID <strong>${orderId}</strong> has been deleted by our side due to unsuccessful payment or other reasons.</p>
+                <p style="${paragraphStyle}">Order Details:</p>
+                <ul style="${listStyle}">
+                    ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
+                </ul>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+            </div>`,
         });
-    }
-    catch (error) {
+    } catch (error) {
         console.error(`Failed to send notification email`, error);
     }
 }
