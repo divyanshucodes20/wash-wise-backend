@@ -3,28 +3,8 @@ import { Redis } from "ioredis";
 import mongoose, { Document } from "mongoose";
 import { redis} from "../app.js";
 import { Product } from "../models/product.js";
-import { Review } from "../models/review.js";
 import { InvalidateCacheProps} from "../types/types.js";
 
-
-
-export const findAverageRatings = async (
-  productId: mongoose.Types.ObjectId
-) => {
-  let totalRating = 0;
-
-  const reviews = await Review.find({ product: productId });
-  reviews.forEach((review) => {
-    totalRating += review.rating;
-  });
-
-  const averateRating = Math.floor(totalRating / reviews.length) || 0;
-
-  return {
-    numOfReviews: reviews.length,
-    ratings: averateRating,
-  };
-};
 
 const getBase64 = (file: Express.Multer.File) =>
   `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
@@ -82,15 +62,10 @@ export const invalidateCache = async ({
   product,
   order,
   admin,
-  review,
   userId,
   orderId,
   productId,
 }: InvalidateCacheProps) => {
-  if (review) {
-    await redis.del([`reviews-${productId}`]);
-  }
-
   if (product) {
     const productKeys: string[] = [
       "latest-products",

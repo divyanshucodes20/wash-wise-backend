@@ -1,15 +1,12 @@
 import express from "express";
 import {
-  allReviewsOfProduct,
   deleteProduct,
-  deleteReview,
   getAdminProducts,
   getAllCategories,
   getAllProducts,
   getSingleProduct,
   getlatestProducts,
   newProduct,
-  newReview,
   updateProduct,
 } from "../controllers/product.js";
 import { adminOnly } from "../middlewares/auth.js";
@@ -38,9 +35,5 @@ app
   .get(getSingleProduct)
   .put(adminOnly, mutliUpload, updateProduct)
   .delete(adminOnly, deleteProduct);
-
-app.get("/reviews/:id", allReviewsOfProduct);
-app.post("/review/new/:id", newReview);
-app.delete("/review/:id", deleteReview);
 
 export default app;
