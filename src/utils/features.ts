@@ -110,6 +110,7 @@ export const invalidateCache = async ({
       "all-orders",
       `my-orders-${userId}`,
       `order-${orderId}`,
+      `non-payment-orders`,
     ];
 
     await redis.del(ordersKeys);

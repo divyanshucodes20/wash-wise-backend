@@ -37,7 +37,8 @@ export const allOrders = TryCatch(async (req, res, next) => {
 
   if (orders) orders = JSON.parse(orders);
   else {
-    orders = await Order.find().populate("user", "name email");
+    //get confirmed payment orders only
+    orders = await Order.find({paymentStatus:"Completed"}).populate("user", "name email");
     await redis.setex(key, redisTTL, JSON.stringify(orders));
   }
   return res.status(200).json({
@@ -232,5 +233,23 @@ export const confirmPayment = TryCatch(async (req, res, next) => {
   return res.status(200).json({
     success: true,
     message: "Order Processed Successfully",
+  });
+});
+export const getNonPaymentOrders = TryCatch(async (req, res, next) => {
+  const key = `non-payment-orders`;
+
+  let orders;
+
+  orders = await redis.get(key);
+
+  if (orders) orders = JSON.parse(orders);
+  else {
+    //get unconfirmed payment orders only
+    orders = await Order.find({paymentStatus:"Pending"}).populate("user", "name email");
+    await redis.setex(key, redisTTL, JSON.stringify(orders));
+  }
+  return res.status(200).json({
+    success: true,
+    orders,
   });
 });

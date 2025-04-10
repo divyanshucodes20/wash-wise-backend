@@ -4,6 +4,7 @@ import {
   allOrders,
   confirmPayment,
   deleteOrder,
+  getNonPaymentOrders,
   getSingleOrder,
   myOrders,
   newOrder,
@@ -27,5 +28,6 @@ app
   .put(adminOnly, processOrder)
   .delete(adminOnly, deleteOrder);
 app.put("/confirm/:id", adminOnly, confirmPayment);
+app.get("/pending",adminOnly,getNonPaymentOrders);
 
 export default app;
