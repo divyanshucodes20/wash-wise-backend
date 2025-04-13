@@ -73,7 +73,7 @@ export const newOrder = TryCatch(
     const {
       shippingInfo,
       orderItems,
-      userId,
+      user,
       subtotal,
       shippingCharges,
       discount,
@@ -83,7 +83,7 @@ export const newOrder = TryCatch(
     } = req.body;
     const paymentScreenShot = req.files as Express.Multer.File[]|undefined;
 
-    if (!shippingInfo || !orderItems || !userId || !subtotal || !total) {
+    if (!shippingInfo || !orderItems || !user || !subtotal || !total) {
       return next(new ErrorHandler("Please Enter All Fields", 400));
     }
     if(!paymentRefId || !paymentStatus || !paymentScreenShot){
@@ -98,7 +98,7 @@ export const newOrder = TryCatch(
     const order = await Order.create({
       shippingInfo,
       orderItems,
-      userId,
+      user,
       subtotal,
       shippingCharges,
       discount,
@@ -114,16 +114,16 @@ export const newOrder = TryCatch(
       quantity: item.quantity ?? 1,
       productId: item.productId?.toString() ?? "unknown",
     }));
-    const user=await User.findById(userId);
-    if (!user) return next(new ErrorHandler("User Not Found", 404));
-    await newOrderReceivedEmail(user.name, user.email, sanitizedItems);    
-    await orderPlacedEmail(user.email, order._id.toString())
+    const u=await User.findById(user);
+    if (!u) return next(new ErrorHandler("User Not Found", 404));
+    await newOrderReceivedEmail(u.name, u.email, sanitizedItems);    
+    await orderPlacedEmail(u.email, order._id.toString())
     // Invalidate cache for relevant entities
     await invalidateCache({
       product: true,
       order: true,
       admin: true,
-      userId,
+      userId:user,
       productId: order.orderItems.map((i) => String(i.productId)),
     });
 

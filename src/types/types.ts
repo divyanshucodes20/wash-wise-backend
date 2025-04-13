@@ -66,7 +66,7 @@ export type ShippingInfoType = {
 
 export interface NewOrderRequestBody {
   shippingInfo: ShippingInfoType;
-  userId: string;
+  user: string;
   subtotal: number;
   shippingCharges: number;
   discount: number;
