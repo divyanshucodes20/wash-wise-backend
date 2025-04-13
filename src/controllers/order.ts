@@ -255,3 +255,63 @@ export const getNonPaymentOrders = TryCatch(async (req, res, next) => {
     orders,
   });
 });
+export const getMyCompletedOrders = TryCatch(async (req, res, next) => {
+  const { user } = req.query;
+
+  const key = `my-completed-orders-${user}`;
+  let orders: string | NewOrderRequestBody[] | null;
+
+orders = await redis.get(key);
+
+
+  if (orders) orders = JSON.parse(orders);
+  else {
+    orders = await Order.find({ user, status: "Delivered" }).populate("user", "name email");
+    await redis.setex(key, redisTTL, JSON.stringify(orders));
+  }
+
+  return res.status(200).json({
+    success: true,
+    orders,
+  });
+});
+export const getMyPendingOrders = TryCatch(async (req, res, next) => {
+  const { user } = req.query;
+
+  const key = `my-pending-orders-${user}`;
+
+  let orders: string | NewOrderRequestBody[] | null;
+
+orders = await redis.get(key);
+
+  if (orders) orders = JSON.parse(orders);
+  else {
+    orders = await Order.find({ user, status: { $ne: "Delivered" } }).populate("user", "name email");
+    await redis.setex(key, redisTTL, JSON.stringify(orders));
+  }
+
+  return res.status(200).json({
+    success: true,
+    orders,
+  });
+});
+export const getAdminCompletedOrders = TryCatch(async (req, res, next) => {
+  const key = `admin-completed-orders`;
+
+  let orders: string | NewOrderRequestBody[] | null;
+
+orders = await redis.get(key);
+
+  if (orders) orders = JSON.parse(orders);
+  else {
+    orders = await Order.find({ status: "Delivered" }).populate("user", "name email");
+    await redis.setex(key, redisTTL, JSON.stringify(orders));
+  }
+
+  return res.status(200).json({
+    success: true,
+    orders,
+  });
+});
+
+

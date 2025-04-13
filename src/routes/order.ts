@@ -4,6 +4,9 @@ import {
   allOrders,
   confirmPayment,
   deleteOrder,
+  getAdminCompletedOrders,
+  getMyCompletedOrders,
+  getMyPendingOrders,
   getNonPaymentOrders,
   getSingleOrder,
   myOrders,
@@ -19,9 +22,13 @@ app.post("/new",singleUpload, newOrder);
 
 // route - /api/v1/order/my
 app.get("/my", myOrders);
+app.get("/my/pending",getMyPendingOrders);
+app.get("/my/completed",getMyCompletedOrders);
 
 // route - /api/v1/order/my
 app.get("/all", adminOnly, allOrders);
+app.get("/completed", adminOnly, getAdminCompletedOrders);
+
 
 app
   .route("/:id")

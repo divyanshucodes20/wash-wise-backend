@@ -96,6 +96,9 @@ export const invalidateCache = async ({
     const ordersKeys: string[] = [
       "all-orders",
       `my-orders-${userId}`,
+      `my-completed-orders-${userId}`,
+      `my-pending-orders-${userId}`,
+      'admin-completed-orders',
       `order-${orderId}`,
       `non-payment-orders`,
     ];
