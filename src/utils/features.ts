@@ -77,6 +77,7 @@ export const invalidateCache = async ({
   userId,
   orderId,
   productId,
+  userReview,
 }: InvalidateCacheProps) => {
   if (product) {
     const productKeys: string[] = [
@@ -112,6 +113,9 @@ export const invalidateCache = async ({
       "admin-bar-charts",
       "admin-line-charts",
     ]);
+  }
+  if (userReview) {
+    await redis.del(["uploaded-reviews", "non-uploaded-reviews"]);
   }
 };
 

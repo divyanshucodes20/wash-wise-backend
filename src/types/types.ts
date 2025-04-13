@@ -46,6 +46,7 @@ export type InvalidateCacheProps = {
   userId?: string;
   orderId?: string;
   productId?: string | string[];
+  userReview?: boolean;
 };
 
 export type OrderItemType = {
@@ -75,5 +76,20 @@ export interface NewOrderRequestBody {
   paymentStatus: "Pending" | "Completed";
   paymentScreenShot: string;
   paymentRefId: string;
+}
+export interface NewUserReviewRequestBody {
+  userName: string;
+  reviewDescription: string;
+  userPicture: string;
+  userEmail: string;
+  uploaded?: boolean;
+}
+export interface NewUserRequestBody {
+  name: string;
+  email: string;
+  photo: string;
+  gender: string;
+  _id: string;
+  dob: Date;
 }
 
