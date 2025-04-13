@@ -14,6 +14,6 @@ app.get("/non-uploaded", adminOnly, getNonUploadedReviews);
 
 // Route - /api/v1/user/dynamicID
 app.route("/:id",).get(adminOnly,getReview).delete(adminOnly, deleteReview).put(adminOnly,singleUpload,updateReview);
-app.put("/:id",switchUploadedStatus);
+app.put("/switch/:id",adminOnly,switchUploadedStatus);
 
 export default app;
