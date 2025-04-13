@@ -10,11 +10,12 @@ import {
   newOrder,
   processOrder,
 } from "../controllers/order.js";
+import { singleUpload } from "../middlewares/multer.js";
 
 const app = express.Router();
 
 // route - /api/v1/order/new
-app.post("/new", newOrder);
+app.post("/new",singleUpload, newOrder);
 
 // route - /api/v1/order/my
 app.get("/my", myOrders);
