@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { Contact } from "../models/contact.js";
 import nodemailer from "nodemailer";
-export const adminGmail = process.env.GMAIL_USER;
+import { adminGmail } from "../app.js";
 
 // Save the contact form submission
 export const submitContactForm = async (req: Request, res: Response) => {

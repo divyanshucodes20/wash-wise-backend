@@ -17,7 +17,7 @@ import contactRoutes from "./routes/contact.js";
 config({
   path: "./.env",
 });
-
+export const adminGmail = process.env.GMAIL_USER;
 const port = process.env.PORT || 4000;
 const mongoURI = process.env.MONGO_URI || "";
 const redisURI = process.env.REDIS_URI || "";

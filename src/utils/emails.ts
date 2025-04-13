@@ -1,5 +1,4 @@
-import { resend } from "../app.js";
-import { adminGmail } from "../controllers/contact.js";
+import { adminGmail, resend } from "../app.js";
 import { OrderItemType } from "../types/types.js";
 
 const baseStyles = `
