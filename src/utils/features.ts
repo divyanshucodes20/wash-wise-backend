@@ -26,6 +26,18 @@ export const uploadToCloudinary = async (files: Express.Multer.File[]) => {
     url: i.secure_url,
   }));
 };
+export const uploadSingleToCloudinary = async (file: Express.Multer.File) => {
+  return new Promise<{ public_id: string; url: string }>((resolve, reject) => {
+    cloudinary.uploader.upload(getBase64(file), (error, result) => {
+      if (error || !result) return reject(error);
+      resolve({
+        public_id: result.public_id,
+        url: result.secure_url,
+      });
+    });
+  });
+};
+
 
 export const deleteFromCloudinary = async (publicIds: string[]) => {
   const promises = publicIds.map((id) => {

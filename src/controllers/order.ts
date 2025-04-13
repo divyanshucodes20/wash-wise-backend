@@ -4,7 +4,7 @@ import { TryCatch } from "../middlewares/error.js";
 import { Order } from "../models/order.js";
 import { NewOrderRequestBody, OrderItemType } from "../types/types.js";
 import {orderDeletionEmail,orderPlacedEmail,orderPaymentSuccessEmail,orderShippedEmail,newOrderReceivedEmail} from "../utils/emails.js"
-import { invalidateCache, uploadToCloudinary} from "../utils/features.js";
+import { invalidateCache, uploadSingleToCloudinary} from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";
 import { User } from "../models/user.js";
 
@@ -81,7 +81,7 @@ export const newOrder = TryCatch(
       paymentRefId,
       paymentStatus,
     } = req.body;
-    const paymentScreenShot = req.files as Express.Multer.File[]|undefined;
+    const paymentScreenShot = req.file as Express.Multer.File|undefined;
 
     if (!shippingInfo || !orderItems || !user || !subtotal || !total) {
       return next(new ErrorHandler("Please Enter All Fields", 400));
@@ -93,11 +93,12 @@ export const newOrder = TryCatch(
     if (orderItems.length === 0) {
       return next(new ErrorHandler("Please Add Items to Order", 400));
     }
-    const ssUrl=await uploadToCloudinary(paymentScreenShot);
-    // Create the order
+    const shippingParsed = typeof shippingInfo === "string" ? JSON.parse(shippingInfo) : shippingInfo;
+    const orderItemsParsed = typeof orderItems ==="string"?JSON.parse(orderItems):orderItems;
+    const ssUrl=await uploadSingleToCloudinary(paymentScreenShot);
     const order = await Order.create({
-      shippingInfo,
-      orderItems,
+      shippingInfo:shippingParsed,
+      orderItems:orderItemsParsed,
       user,
       subtotal,
       shippingCharges,
@@ -105,7 +106,8 @@ export const newOrder = TryCatch(
       total,
       paymentRefId,
       paymentStatus,
-      paymentScreenShot: ssUrl,
+      //@ts-ignore
+      paymentScreenShot: ssUrl?.url!,
     });
     const sanitizedItems: OrderItemType[] = order.orderItems.map((item) => ({
       name: item.name ?? "Unknown Item",
