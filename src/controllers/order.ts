@@ -144,6 +144,9 @@ export const processOrder = TryCatch(async (req, res, next) => {
   const order = await Order.findById(id);
 
   if (!order) return next(new ErrorHandler("Order Not Found", 404));
+  if(order.paymentStatus==="Pending"){
+    return next(new ErrorHandler("Payment Not Confirmed.Please confirm payment status to process order", 400));
+  }
 
   switch (order.status) {
     case "Processing":
