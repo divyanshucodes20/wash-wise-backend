@@ -9,7 +9,7 @@ const app = express.Router();
 app.post("/new",singleUpload, writeReview);
 
 // Route - /api/v1/user/all
-app.get("/uploaded", adminOnly, getUploadedReviews);
+app.get("/uploaded",getUploadedReviews);
 app.get("/non-uploaded", adminOnly, getNonUploadedReviews);
 
 // Route - /api/v1/user/dynamicID
