@@ -179,6 +179,7 @@ export const getDashboardStats = TryCatch(async (req, res, next) => {
       amount: i.total,
       quantity: i.orderItems.length,
       status: i.status,
+      paymentStatus: i.paymentStatus,
     }));
 
     stats = {
@@ -253,11 +254,6 @@ export const getPieCharts = TryCatch(async (req, res, next) => {
       productsCount,
     });
 
-    const stockAvailablity = {
-      inStock: productsCount - outOfStock,
-      outOfStock,
-    };
-
     const grossIncome = allOrders.reduce(
       (prev, order) => prev + (order.total || 0),
       0
@@ -302,7 +298,6 @@ export const getPieCharts = TryCatch(async (req, res, next) => {
     charts = {
       orderFullfillment,
       productCategories,
-      stockAvailablity,
       revenueDistribution,
       usersAgeGroup,
       adminCustomer,
