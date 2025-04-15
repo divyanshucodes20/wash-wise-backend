@@ -64,7 +64,7 @@ export const connectRedis = (redisURI: string) => {
 export const connectDB = (uri: string) => {
   mongoose
     .connect(uri, {
-      dbName: "Shop_Sphere",
+      dbName: "Craft",
     })
     .then((c) => console.log(`DB Connected to ${c.connection.host}`))
     .catch((e) => console.log(e));
