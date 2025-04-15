@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { Contact } from "../models/contact.js";
 import nodemailer from "nodemailer";
 import { adminGmail } from "../app.js";
 
@@ -11,10 +10,6 @@ export const submitContactForm = async (req: Request, res: Response) => {
     if (!name || !email || !subject || !message) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
-
-    // Save to database
-    const newContact = new Contact({ name, email, subject, message });
-    await newContact.save();
 
     // Send email notification
     const transporter = nodemailer.createTransport({
