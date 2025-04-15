@@ -14,6 +14,7 @@ import {
   uploadToCloudinary,
 } from "../utils/features.js";
 import ErrorHandler from "../utils/utility-class.js";
+import { Order } from "../models/order.js";
 
 export const getlatestProducts = TryCatch(async (req, res, next) => {
   let products;
@@ -166,7 +167,9 @@ export const updateProduct = TryCatch(async (req, res, next) => {
 export const deleteProduct = TryCatch(async (req, res, next) => {
   const product = await Product.findById(req.params.id);
   if (!product) return next(new ErrorHandler("Product Not Found", 404));
+  const order = await Order.find({ orderItems: { $elemMatch: { productId: product._id } }, status: { $ne: "Delivered" } });
 
+  if (order.length > 0) return next(new ErrorHandler("There are orders for this product  Please fulfill order first to delete this product", 400));
   const ids = product.photos.map((photo) => photo.public_id);
 
   await deleteFromCloudinary(ids);
