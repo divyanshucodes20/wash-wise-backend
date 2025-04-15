@@ -29,12 +29,12 @@ app.get("/my/completed",getMyCompletedOrders);
 app.get("/all", adminOnly, allOrders);
 app.get("/completed", adminOnly, getAdminCompletedOrders);
 app.get("/pending",adminOnly,getNonPaymentOrders);
+app.put("/confirm/:id", adminOnly, confirmPayment);
 
 app
   .route("/:id")
   .get(getSingleOrder)
   .put(adminOnly, processOrder)
   .delete(adminOnly, deleteOrder);
-app.put("/confirm/:id", adminOnly, confirmPayment);
 
 export default app;
