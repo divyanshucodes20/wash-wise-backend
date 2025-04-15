@@ -7,7 +7,7 @@ interface IUser extends Document {
   email: string;
   photo: string;
   role: "admin" | "user";
-  gender: "male" | "female";
+  gender: "male" | "female"| "other";
   dob: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -42,7 +42,7 @@ const schema = new mongoose.Schema(
     },
     gender: {
       type: String,
-      enum: ["male", "female"],
+      enum: ["male", "female", "other"],
       required: [true, "Please enter Gender"],
     },
     dob: {
