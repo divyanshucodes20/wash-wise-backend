@@ -28,7 +28,7 @@ app.get("/my/completed",getMyCompletedOrders);
 // route - /api/v1/order/my
 app.get("/all", adminOnly, allOrders);
 app.get("/completed", adminOnly, getAdminCompletedOrders);
-
+app.get("/pending",adminOnly,getNonPaymentOrders);
 
 app
   .route("/:id")
@@ -36,6 +36,5 @@ app
   .put(adminOnly, processOrder)
   .delete(adminOnly, deleteOrder);
 app.put("/confirm/:id", adminOnly, confirmPayment);
-app.get("/pending",adminOnly,getNonPaymentOrders);
 
 export default app;
