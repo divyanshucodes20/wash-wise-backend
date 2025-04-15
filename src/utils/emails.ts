@@ -26,7 +26,7 @@ export const sendOnboadingMail = async (email: string, userName: string) => {
                 <h1 style="${headingStyle}">Welcome to WhySoCrafty, ${userName}!</h1>
                 <p style="${paragraphStyle}">We are thrilled to have you on board. Get ready to explore a world of creativity and craftsmanship.</p>
                 <p style="${paragraphStyle}">Thank you for joining us!</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
@@ -46,8 +46,8 @@ export const orderPlacedEmail = async (email: string, orderId: string) => {
                 <p style="${paragraphStyle}">Dear Customer,</p>
                 <p style="${paragraphStyle}">Thank you for your order! Your order ID is <strong>${orderId}</strong>.</p>
                 <p style="${paragraphStyle}">We first need to confirm your payment. Once confirmed, we will process your order and send you a confirmation email.</p>
-                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us at ${adminGmail}.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
@@ -67,8 +67,8 @@ export const orderShippedEmail = async (email: string, orderId: string) => {
                 <p style="${paragraphStyle}">Dear Customer,</p>
                 <p style="${paragraphStyle}">Your order with ID <strong>${orderId}</strong> has been shipped!</p>
                 <p style="${paragraphStyle}">You can track your order using "My Orders" on our website.</p>
-                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us at ${adminGmail}</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
@@ -88,8 +88,8 @@ export const orderPaymentSuccessEmail = async (email: string, orderId: string) =
                 <p style="${paragraphStyle}">Dear Customer,</p>
                 <p style="${paragraphStyle}">Your payment for order ID <strong>${orderId}</strong> has been successfully processed.</p>
                 <p style="${paragraphStyle}">We will begin processing your order shortly.</p>
-                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us at ${adminGmail}</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
@@ -113,7 +113,7 @@ export const newOrderReceivedEmail = async (userName: string, userEmail: string,
                     ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
                 </ul>
                 <p style="${paragraphStyle}">Thank you for your attention!</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
@@ -136,11 +136,28 @@ export const orderDeletionEmail = async (userName: string, userEmail: string, or
                 <ul style="${listStyle}">
                     ${orderItems.map((item) => `<li>${item.name} - Quantity: ${item.quantity}</li>`).join("")}
                 </ul>
-                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us.</p>
-                <p style="${paragraphStyle}">Best regards,<br/>The CraftsHeaven Team</p>
+                <p style="${paragraphStyle}">If you have any questions, feel free to reach out to us at ${adminGmail}.</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
             </div>`,
         });
     } catch (error) {
         console.error(`Failed to send notification email`, error);
+    }
+}
+export const sendUserPersonalizedEmail = async (email: string, subject: string, message: string, userName: string) => {
+    try {
+        await resend.emails.send({
+            from: "WhySoCrafty <no-reply@divyanshucodings.live>",
+            to: email,
+            subject: subject,
+            html: `
+            <div style="${baseStyles}">
+                <h1 style="${headingStyle}">Hello ${userName},</h1>
+                <p style="${paragraphStyle}">${message}</p>
+                <p style="${paragraphStyle}">Best regards,<br/>The WhySoCrafty Team</p>
+            </div>`,
+        });
+    } catch (error) {
+        console.error(`Failed to send personalized email to ${email}:`, error);
     }
 }
