@@ -42,7 +42,7 @@ app.use(express.json());
 app.use(morgan("dev"));
 app.use(
   cors({
-    origin: [clientURL, "http://localhost:8080"],
+    origin: [clientURL],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
