@@ -1,13 +1,11 @@
-// schema.prisma
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
 }
 
 model Admin {
@@ -18,72 +16,95 @@ model Admin {
 }
 
 model PG {
-  id                       String        @id @default(uuid())
+  id                       String         @id @default(uuid())
   name                     String
-  phone                    String        @unique
+  phone                    String         @unique
   address                  String
   allowedKgPerUserPerMonth Int
   customers                Customer[]
   pgShopLinks              PGShopLink[]
-  createdAt                DateTime      @default(now())
+  laundryEntries           LaundryEntry[] @relation("PGLaundryEntries")
+  createdAt                DateTime       @default(now())
 }
 
-
 model Customer {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  phone     String   @unique
-  pgId      String?
-  pg        PG?      @relation(fields: [pgId], references: [id])
-  roomNo    String?
-  address   String?
+  id             String         @id @default(uuid())
+  name           String
+  email          String         @unique
+  phone          String         @unique
+  pgId           String?
+  pg             PG?            @relation(fields: [pgId], references: [id])
+  roomNo         String?
+  address        String?
+  laundryShopId   String?
+  laundryShop    LaundryShop?   @relation("CustomerLaundryShop", fields: [laundryShopId], references: [id])
   laundryEntries LaundryEntry[]
-  createdAt DateTime @default(now())
+  payments       Payment[]
+  createdAt      DateTime       @default(now())
 }
 
 model LaundryShop {
-  id              String          @id @default(uuid())
-  name            String
-  address         String
-  phone           String          @unique
-  assignedPGs     PGShopLink[]    @relation("AssignedPGs")
-  laundryEntries  LaundryEntry[]
-  createdAt       DateTime        @default(now())
+  id             String         @id @default(uuid())
+  name           String
+  address        String
+  phone          String         @unique
+  assignedPGs    PGShopLink[]   @relation("AssignedPGs")
+  laundryEntries LaundryEntry[]
+  customers      Customer[]     @relation("CustomerLaundryShop")
+  payments       Payment[]      @relation("LaundryShopPayments")
+  createdAt      DateTime       @default(now())
 }
-
-
 
 model PGShopLink {
-  id              String        @id @default(uuid())
-  pgId            String
-  laundryShopId   String
-  pg              PG            @relation(fields: [pgId], references: [id])
-  laundryShop     LaundryShop   @relation("AssignedPGs", fields: [laundryShopId], references: [id]) // same name
+  id            String       @id @default(uuid())
+  pgId          String
+  laundryShopId String
+  pg            PG           @relation(fields: [pgId], references: [id])
+  laundryShop   LaundryShop  @relation("AssignedPGs", fields: [laundryShopId], references: [id])
 }
 
-
 model LaundryEntry {
-  id            String   @id @default(uuid())
-  customerId    String
-  laundryShopId String
-  dateCollected DateTime @default(now())
-  totalKg       Float
-  overLimit     Boolean
-  extraCharge   Float     @default(0)
-  heavyItems    Boolean   @default(false)
-  laundryItems  LaundryItem[]
-  customer      Customer  @relation(fields: [customerId], references: [id])
-  laundryShop   LaundryShop @relation(fields: [laundryShopId], references: [id])
+  id              String        @id @default(uuid())
+  customerId      String
+  laundryShopId   String
+  pgId            String?       
+  deliveredDate   DateTime?     
+  dateCollected   DateTime      @default(now())
+  totalKg         Float
+  overLimit       Boolean       @default(false)
+  extraCharge     Float         @default(0)
+  notes           String?
+  laundryItems    LaundryItem[]
+  payments        Payment[]
+  
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  laundryShop     LaundryShop   @relation(fields: [laundryShopId], references: [id])
+  pg              PG?           @relation("PGLaundryEntries", fields: [pgId], references: [id])
 }
 
 model LaundryItem {
-  id            String   @id @default(uuid())
-  type          String   // e.g., towel, blanket, tshirt, etc.
-  quantity      Int
-  weightKg      Float
-  isHeavy       Boolean  @default(false)
-  isAccepted    Boolean  @default(true)
+  id             String       @id @default(uuid())
+  type           String
+  quantity       Int
+  weightKg       Float
+  isAcceptable   Boolean      @default(true)
+  charge         Float?
   laundryEntryId String
-  laundryEntry  LaundryEntry @relation(fields: [laundryEntryId], references: [id])
+  laundryEntry   LaundryEntry @relation(fields: [laundryEntryId], references: [id])
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  amount          Float
+  date            DateTime      @default(now())
+  notes           String?
+  customerId      String
+  laundryEntryId  String?
+  laundryShopId   String
+  paidDate       DateTime?
+  paid          Boolean       @default(false)
+
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  laundryEntry    LaundryEntry? @relation(fields: [laundryEntryId], references: [id])
+  laundryShop     LaundryShop   @relation("LaundryShopPayments", fields: [laundryShopId], references: [id])
 }
