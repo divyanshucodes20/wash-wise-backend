@@ -1,9 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import ErrorHandler from "../utils/utility-class.js";
 import { TryCatch } from "./error.js";
+import { Request, Response, NextFunction } from "express";
 
 // Middleware to make sure only admin is allowed
-export const adminOnly = TryCatch(async (req, res, next) => {
+export const adminOnly = TryCatch(async (req:Request, res:Response, next:NextFunction) => {
   const { id } = req.query;
 
   if (!id) return next(new ErrorHandler("Please login first", 401));
@@ -17,7 +18,7 @@ export const adminOnly = TryCatch(async (req, res, next) => {
 
   next();
 });
-export const laundryOnly = TryCatch(async (req, res, next) => {
+export const laundryOnly = TryCatch(async (req:Request,res:Response,next:NextFunction) => {
   const { id } = req.query;
 
   if (!id) return next(new ErrorHandler("Please login first", 401));
@@ -31,7 +32,7 @@ export const laundryOnly = TryCatch(async (req, res, next) => {
 
   next();
 });
-export const customerOnly = TryCatch(async (req, res, next) => {
+export const customerOnly = TryCatch(async (req:Request, res:Response, next:NextFunction) => {
   const { id } = req.query;
 
   if (!id) return next(new ErrorHandler("Please login first", 401));
@@ -45,7 +46,7 @@ export const customerOnly = TryCatch(async (req, res, next) => {
 
   next();
 });
-export const pgOnly = TryCatch(async (req, res, next) => {
+export const pgOnly = TryCatch(async (req:Request, res:Response, next:NextFunction) => {
   const { id } = req.query;
 
   if (!id) return next(new ErrorHandler("Please login first", 401));

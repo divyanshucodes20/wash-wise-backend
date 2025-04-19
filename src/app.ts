@@ -7,8 +7,9 @@ import cors from "cors";
 import { v2 as cloudinary } from "cloudinary";
 import { Resend } from 'resend';
 // Importing Routes
-import userRoute from "./routes/user.js";
 import contactRoutes from "./routes/contact.js";
+import laundryRouter from "./routes/laundry.js";
+import pgRouter from "./routes/pg.js";
 
 config({
   path: "./.env",
@@ -47,7 +48,8 @@ app.get("/", (req, res) => {
 
 
 // Using Routes
-app.use("/api/v1/user", userRoute);
+app.use("/api/v1/laundry", laundryRouter);
+app.use("/api/v1/pg", pgRouter);
 
 app.use("/api/v1/contact", contactRoutes);
 

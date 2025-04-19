@@ -307,42 +307,6 @@ export const getPendingPayments = TryCatch(
       });
     }
   );
-  
-  
-  // Get PG details by ID
-export const getPGById = TryCatch(
-    async (req:Request, res:Response) => {
-      const pgId = req.params.id;
-  
-      const pgDetails = await prisma.pG.findUnique({
-        where: {
-          id: pgId,
-        },
-        select: {
-            allowedKgPerUserPerMonth: true,
-          customers: {
-            select: {
-              name: true,
-              phone: true,
-              email: true,
-            },
-          },
-          pgShopLinks: {
-            select: {
-              laundryShop: {
-                select: {
-                  name: true,
-                },
-              },
-            },
-          },
-        },
-      });
-  
-      return res.json(pgDetails);
-    }
-  );
-  // Dislink PG from LaundryShop
 // Dislink PG from LaundryShop (alternative solution)
 export const dislinkPG = TryCatch(
     async (req:Request, res:Response) => {
@@ -449,7 +413,10 @@ export const getUserById = TryCatch(
         where: {
           id,
         },
-        include: {
+        select: {
+          address: true,
+          email: true,
+          phone: true,
           pg: {
             select: {
               name: true,
@@ -579,4 +546,22 @@ export const getUserById = TryCatch(
       laundryEntryId: laundryEntry.id
     });
   });
+  export const getLaundryById = TryCatch(
+    async (req:Request, res:Response) => {
+      const { id } = req.params;
+  
+      const laundry = await prisma.laundryShop.findUnique({
+        where: {
+          id,
+        },
+        select:{
+          phone: true,
+          email: true,
+          name: true,
+          address: true,
+        }
+      });
+  
+      return res.json(laundry);
+    });
   

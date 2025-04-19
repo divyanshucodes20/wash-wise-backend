@@ -19,6 +19,7 @@ model PG {
   id                       String         @id @default(uuid())
   name                     String
   phone                    String         @unique
+  email                    String         @unique
   address                  String
   allowedKgPerUserPerMonth Int
   customers                Customer[]
@@ -48,6 +49,7 @@ model LaundryShop {
   name           String
   address        String
   phone          String         @unique
+  email          String         @unique
   assignedPGs    PGShopLink[]   @relation("AssignedPGs")
   laundryEntries LaundryEntry[]
   customers      Customer[]     @relation("CustomerLaundryShop")
