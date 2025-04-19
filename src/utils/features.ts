@@ -1,8 +1,6 @@
 import { UploadApiResponse, v2 as cloudinary } from "cloudinary";
 import { Redis } from "ioredis";
-import mongoose, { Document } from "mongoose";
 import { redis} from "../app.js";
-import { Product } from "../models/product.js";
 import { InvalidateCacheProps} from "../types/types.js";
 
 
@@ -61,15 +59,6 @@ export const connectRedis = (redisURI: string) => {
   return redis;
 };
 
-export const connectDB = (uri: string) => {
-  mongoose
-    .connect(uri, {
-      dbName: "Craft",
-    })
-    .then((c) => console.log(`DB Connected to ${c.connection.host}`))
-    .catch((e) => console.log(e));
-};
-
 export const invalidateCache = async ({
   product,
   order,
@@ -123,30 +112,6 @@ export const calculatePercentage = (thisMonth: number, lastMonth: number) => {
   if (lastMonth === 0) return thisMonth * 100;
   const percent = (thisMonth / lastMonth) * 100;
   return Number(percent.toFixed(0));
-};
-
-export const getInventories = async ({
-  categories,
-  productsCount,
-}: {
-  categories: string[];
-  productsCount: number;
-}) => {
-  const categoriesCountPromise = categories.map((category) =>
-    Product.countDocuments({ category })
-  );
-
-  const categoriesCount = await Promise.all(categoriesCountPromise);
-
-  const categoryCount: Record<string, number>[] = [];
-
-  categories.forEach((category, i) => {
-    categoryCount.push({
-      [category]: Math.round((categoriesCount[i] / productsCount) * 100),
-    });
-  });
-
-  return categoryCount;
 };
 
 interface MyDocument extends Document {

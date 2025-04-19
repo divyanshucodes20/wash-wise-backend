@@ -1,5 +1,5 @@
 import express from "express";
-import { connectDB, connectRedis } from "./utils/features.js";
+import { connectRedis } from "./utils/features.js";
 import { errorMiddleware } from "./middlewares/error.js";
 import { config } from "dotenv";
 import morgan from "morgan";
@@ -15,12 +15,10 @@ config({
 });
 export const adminGmail = process.env.GMAIL_USER;
 const port = process.env.PORT || 4000;
-const mongoURI = process.env.MONGO_URI || "";
 const redisURI = process.env.REDIS_URI || "";
 const clientURL = process.env.CLIENT_URL || "";
 export const redisTTL = process.env.REDIS_TTL || 60 * 60 * 4;
 
-connectDB(mongoURI);
 export const redis = connectRedis(redisURI);
 
 export const resend = new Resend(process.env.RESEND_KEY);

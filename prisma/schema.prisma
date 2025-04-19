@@ -1,0 +1,93 @@
+// schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  photoUrl  String?
+  createdAt DateTime @default(now())
+}
+
+model PG {
+  id                       String        @id @default(uuid())
+  name                     String
+  phone                    String        @unique
+  photoUrl                String?
+  address                  String
+  allowedKgPerUserPerMonth Int
+  customers                Customer[]
+  pgShopLinks              PGShopLink[]
+  createdAt                DateTime      @default(now())
+}
+
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String   @unique
+  pgId      String?
+  pg        PG?      @relation(fields: [pgId], references: [id])
+  roomNo    String?
+  address   String?
+  photoUrl  String?
+  laundryEntries LaundryEntry[]
+  createdAt DateTime @default(now())
+}
+
+model LaundryShop {
+  id              String          @id @default(uuid())
+  name            String
+  address         String
+  phone           String          @unique
+  photoUrl        String?
+  assignedPGs     PGShopLink[]    @relation("AssignedPGs")
+  laundryEntries  LaundryEntry[]
+  createdAt       DateTime        @default(now())
+}
+
+
+
+model PGShopLink {
+  id              String        @id @default(uuid())
+  pgId            String
+  laundryShopId   String
+  pg              PG            @relation(fields: [pgId], references: [id])
+  laundryShop     LaundryShop   @relation("AssignedPGs", fields: [laundryShopId], references: [id]) // same name
+}
+
+
+model LaundryEntry {
+  id            String   @id @default(uuid())
+  customerId    String
+  laundryShopId String
+  dateCollected DateTime @default(now())
+  totalKg       Float
+  overLimit     Boolean
+  extraCharge   Float     @default(0)
+  heavyItems    Boolean   @default(false)
+  laundryItems  LaundryItem[]
+  customer      Customer  @relation(fields: [customerId], references: [id])
+  laundryShop   LaundryShop @relation(fields: [laundryShopId], references: [id])
+}
+
+model LaundryItem {
+  id            String   @id @default(uuid())
+  type          String   // e.g., towel, blanket, tshirt, etc.
+  quantity      Int
+  weightKg      Float
+  isHeavy       Boolean  @default(false)
+  isAccepted    Boolean  @default(true)
+  laundryEntryId String
+  laundryEntry  LaundryEntry @relation(fields: [laundryEntryId], references: [id])
+}
