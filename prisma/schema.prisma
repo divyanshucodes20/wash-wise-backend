@@ -14,7 +14,6 @@ model Admin {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
-  photoUrl  String?
   createdAt DateTime @default(now())
 }
 
@@ -22,7 +21,6 @@ model PG {
   id                       String        @id @default(uuid())
   name                     String
   phone                    String        @unique
-  photoUrl                String?
   address                  String
   allowedKgPerUserPerMonth Int
   customers                Customer[]
@@ -40,7 +38,6 @@ model Customer {
   pg        PG?      @relation(fields: [pgId], references: [id])
   roomNo    String?
   address   String?
-  photoUrl  String?
   laundryEntries LaundryEntry[]
   createdAt DateTime @default(now())
 }
@@ -50,7 +47,6 @@ model LaundryShop {
   name            String
   address         String
   phone           String          @unique
-  photoUrl        String?
   assignedPGs     PGShopLink[]    @relation("AssignedPGs")
   laundryEntries  LaundryEntry[]
   createdAt       DateTime        @default(now())
