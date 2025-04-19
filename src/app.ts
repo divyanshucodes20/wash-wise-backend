@@ -8,12 +8,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { Resend } from 'resend';
 // Importing Routes
 import userRoute from "./routes/user.js";
-import productRoute from "./routes/products.js";
-import orderRoute from "./routes/order.js";
-import paymentRoute from "./routes/payment.js";
-import dashboardRoute from "./routes/stats.js";
 import contactRoutes from "./routes/contact.js";
-import userReviewRoute from "./routes/userReview.js";
 
 config({
   path: "./.env",
@@ -55,13 +50,8 @@ app.get("/", (req, res) => {
 
 // Using Routes
 app.use("/api/v1/user", userRoute);
-app.use("/api/v1/product", productRoute);
-app.use("/api/v1/order", orderRoute);
-app.use("/api/v1/payment", paymentRoute);
-app.use("/api/v1/dashboard", dashboardRoute);
 
 app.use("/api/v1/contact", contactRoutes);
-app.use("/api/v1/userReview", userReviewRoute);
 
 app.use("/uploads", express.static("uploads"));
 app.use(errorMiddleware);
