@@ -7,7 +7,7 @@ import { Request, Response } from "express";
 
 
 export const getDashboardData = TryCatch(async (req:Request, res:Response) => {
-    const laundryShopId = req.params.id as string;
+    const laundryShopId = req.query.id as string;
     if (!laundryShopId) {
       return res.status(400).json({ message: "Invalid Laundry" });
     }
@@ -75,7 +75,7 @@ export const getDashboardData = TryCatch(async (req:Request, res:Response) => {
     });
   });
   export const getDailyEarningsPGWise = TryCatch(async (req:Request, res:Response,) => {
-    const laundryShopId = req.params.id as string;
+    const laundryShopId = req.query.id as string;
   
     if (!laundryShopId) {
       return res.status(400).json({ message: "Missing laundryShopId" });
@@ -149,7 +149,7 @@ export const getDashboardData = TryCatch(async (req:Request, res:Response) => {
   // Recent Orders API
 export const getRecentOrders = TryCatch(
     async (req:Request, res:Response) => {
-      const  laundryShopId  = req.params.id;
+      const  laundryShopId  = req.query.id as string;
   
       const orders = await prisma.laundryEntry.findMany({
         where: {
@@ -179,7 +179,7 @@ export const getRecentOrders = TryCatch(
         },
       });
   
-      return res.json(orders);
+      return res.json(orders).status(200);
     }
   );
   // Today's Collections API
@@ -189,7 +189,7 @@ export const getTodaysCollections = TryCatch(
   
       const collections = await prisma.laundryEntry.findMany({
         where: {
-          laundryShopId: req.params.id,
+          laundryShopId: req.query.id as string,
           dateCollected: {
             gte: new Date(today),
             lt: new Date(new Date(today).setDate(new Date(today).getDate() + 1)), // Filter for today's date
@@ -224,7 +224,7 @@ export const getTodaysCollections = TryCatch(
         return entryData;
       });
   
-      return res.json(response);
+      return res.json(response).status(200);
     }
   );
 // Pending Payments API
@@ -232,7 +232,7 @@ export const getPendingPayments = TryCatch(
     async (req:Request,res:Response) => {
       const payments = await prisma.payment.findMany({
         where: {
-          laundryShopId: req.params.id,
+          laundryShopId: req.query.id as string,
           paidDate: null, // Find payments where the `paidDate` is null (pending)
         },
         orderBy: {
@@ -258,13 +258,13 @@ export const getPendingPayments = TryCatch(
         },
       });
   
-      return res.json(payments);
+      return res.json(payments).status(200);
     }
   );
   // Show PG customers with details API
   export const getPGsByLaundryShop = TryCatch(
     async (req: Request, res: Response) => {
-      const { id: laundryShopId } = req.params;
+      const laundryShopId = req.query.id as string;
       const { page = '1', pageSize = '10' } = req.query;
   
       const currentPage = Number(page);
@@ -304,13 +304,14 @@ export const getPendingPayments = TryCatch(
         totalCount,
         currentPage,
         totalPages: Math.ceil(totalCount / size),
-      });
+      }).status(200);
     }
   );
 // Dislink PG from LaundryShop (alternative solution)
 export const dislinkPG = TryCatch(
     async (req:Request, res:Response) => {
-      const { pgId, laundryShopId } = req.body;
+      const { pgId} = req.body;
+      const laundryShopId = req.query.id as string;
   
       // First, find the link
       const link = await prisma.pGShopLink.findFirst({
@@ -331,14 +332,14 @@ export const dislinkPG = TryCatch(
         },
       });
   
-      return res.json({ message: 'PG successfully unlinked from Laundry Shop' });
+      return res.json({ message: 'PG successfully unlinked from Laundry Shop' }).status(200);
     }
   );
   
   // Show all users with PG info
   export const getUsersWithPG = TryCatch(async (req: Request, res: Response) => {
     const { page = '1', pageSize = '10' } = req.query;
-    const laundryShopId = req.params.id;
+    const laundryShopId = req.query.id as string;
     const currentPage = Number(page);
     const size = Number(pageSize);
   
@@ -399,7 +400,7 @@ export const dislinkPG = TryCatch(
       totalCount,
       currentPage,
       totalPages: Math.ceil(totalCount / size)
-    });
+    }).status(200);
   });
   
   
@@ -412,6 +413,7 @@ export const getUserById = TryCatch(
       const userDetails = await prisma.customer.findUnique({
         where: {
           id,
+          laundryShopId: req.query.id as string,
         },
         select: {
           address: true,
@@ -434,7 +436,7 @@ export const getUserById = TryCatch(
         },
       });
   
-      return res.json(userDetails);
+      return res.json(userDetails).status(200);
     }
   );
   // Search Orders with Pagination
@@ -447,7 +449,7 @@ export const getUserById = TryCatch(
   
       const orders = await prisma.laundryEntry.findMany({
         where: {
-          laundryShopId: req.params.id,
+          laundryShopId: req.query.id as string,
           OR: [
             {
               customer: {
@@ -493,7 +495,7 @@ export const getUserById = TryCatch(
         },
       });
   
-      return res.json(orders);
+      return res.json(orders).status(200);
     }
   );
   // Create New Collection API
@@ -501,12 +503,14 @@ export const getUserById = TryCatch(
     const {
       customerId,
       pgId,
-      laundryShopId,
       totalKg,
       notes,
       items = [],
       payment
     } = req.body;
+    const laundryShopId = req.query.id as string;
+
+
   
     // 1. Create Laundry Entry
     const laundryEntry = await prisma.laundryEntry.create({
@@ -562,6 +566,223 @@ export const getUserById = TryCatch(
         }
       });
   
-      return res.json(laundry);
+      return res.json(laundry).status(200);
+    });
+  export const markPaymentAsPaid=TryCatch(async(req:Request,res:Response)=>{
+    const { paymentId } = req.body;
+    const laundryShopId = req.query.id as string;
+    const payment = await prisma.payment.findUnique({
+      where: { id: paymentId },
+      select: { amount: true, paid: true, laundryEntryId: true }
+    });
+    if (!payment) {
+      return res.status(404).json({ message: "Payment not found" });
+    }
+    if (payment.paid) {
+      return res.status(400).json({ message: "Payment already marked as paid" });
+    }
+    await prisma.payment.update({
+      where: { id: paymentId },
+      data: { paid: true, paidDate: new Date() }
+    });
+    return res.status(200).json({ message: "Payment marked as paid" });
+
+  })
+  export const checkLaundryLimit = TryCatch(async (req: Request, res: Response) => {
+    const { customerId, pgId, newWeight } = req.body;
+  
+    if (!customerId || !pgId || !newWeight) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+  
+    // 1. Fetch PG and get monthly kg limit
+    const pg = await prisma.pG.findUnique({
+      where: { id: pgId },
+      select: { allowedKgPerUserPerMonth: true }
+    });
+  
+    if (!pg) {
+      return res.status(404).json({ message: "PG not found" });
+    }
+  
+    const allowedLimit = pg.allowedKgPerUserPerMonth;
+  
+    // 2. Get current month date range
+    const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const endOfMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
+  
+    // 3. Sum totalKg for this customer + PG in this month
+    const laundry=await prisma.laundryShop.findUnique({
+      where:{
+        id:req.query.id as string
+      },
+      select:{
+        ratePerKg:true
+      }
+    })
+    const pastWeight = await prisma.laundryEntry.aggregate({
+      where: {
+        customerId,
+        pgId,
+        laundryShopId: req.query.id as string,
+        dateCollected: {
+          gte: startOfMonth,
+          lte: endOfMonth
+        }
+      },
+      _sum: {
+        totalKg: true
+      }
+    });
+  
+    const alreadyUsed = pastWeight._sum.totalKg || 0;
+    const projectedTotal = alreadyUsed + newWeight;
+  
+    if (projectedTotal > allowedLimit) {
+      const excessKg = projectedTotal - allowedLimit;
+  
+      return res.status(200).json({
+        exceeded: true,
+        allowedLimit,
+        usedSoFar: alreadyUsed,
+        total: projectedTotal,
+        ratePerKg: laundry?.ratePerKg,
+        excessKg: +excessKg.toFixed(2),
+        message: `Limit exceeded by ${excessKg.toFixed(2)} kg`
+      });
+    }
+  
+    return res.status(200).json({
+      exceeded: false,
+      allowedLimit,
+      usedSoFar: alreadyUsed,
+      total: projectedTotal,
+      message: "Within monthly PG limit"
+    });
+  });
+  export const getDirectUsers = TryCatch(
+    async (req:Request, res:Response) => {
+      const { page = '1', pageSize = '10' } = req.query;
+      const laundryShopId = req.query.id as string;
+  
+      const currentPage = Number(page);
+      const size = Number(pageSize);
+  
+      const [customers, totalCount] = await Promise.all([
+        prisma.customer.findMany({
+          skip: (currentPage - 1) * size,
+          take: size,
+          where: {
+            laundryEntries: {
+              some: { laundryShopId },
+            },
+            pgId: null, // Only direct users (not linked to any PG)
+          },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            roomNo: true,
+            laundryShop:{
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          },
+        }),
+        prisma.customer.count({
+          where: {
+            laundryEntries: {
+              some: { laundryShopId },
+            },
+            pgId: null, // Only direct users (not linked to any PG)
+          },
+        }),
+      ]);
+  
+      return res.json({
+        data: customers,
+        totalCount,
+        currentPage,
+        totalPages: Math.ceil(totalCount / size),
+      }).status(200);
+    });
+  export const removeDirectUser = TryCatch(
+    async (req:Request, res:Response) => {
+      const { id } = req.params;
+      const laundryShopId = req.query.id as string;
+  
+      const user=await prisma.customer.findUnique({
+        where: {
+          id,
+          laundryEntries: {
+            some: { laundryShopId },
+          },
+          pgId: null,
+        },
+      });
+      if (user && !user.pgId) {
+        user.laundryShopId = null;
+      }
+  
+      return res.status(200).json({ message: "User removed successfully" });
+    });
+  export const updatedLaundrySettings = TryCatch(
+    async (req:Request, res:Response) => {
+      const laundryShopId = req.query.id as string;
+  
+      const { phone, email, name, address,ratePerKg } = req.body;
+  
+      const updatedLaundry = await prisma.laundryShop.update({
+        where: {
+          id:laundryShopId,
+        },
+        data: {
+          phone,
+          email,
+          name,
+          address,
+          ratePerKg
+        },
+      });
+  
+      return res.status(200).json(updatedLaundry);
+    }
+  )
+  export const newLaundryShop = TryCatch(
+    async (req:Request, res:Response) => {
+      const { phone, email, name, address,ratePerKg,id } = req.body;
+
+      if (!phone || !email || !name || !address || !ratePerKg || !id) {
+        return res.status(400).json({ message: "All fields are required" });
+      }
+      const existingLaundry = await prisma.laundryShop.findUnique({
+        where: { id },
+      });
+      if(existingLaundry) {
+        return res.status(200).json({
+          success: true,
+          message: `Welcome, ${existingLaundry.name}`,
+      });
+      }
+
+  
+      const newLaundry = await prisma.laundryShop.create({
+        data: {
+          phone,
+          email,
+          name,
+          address,
+          ratePerKg,
+          id,
+        },
+      });
+  
+      return res.status(201).json({
+        success: true,
+        message: `Welcome, ${newLaundry.name}`,
+      });
     });
   

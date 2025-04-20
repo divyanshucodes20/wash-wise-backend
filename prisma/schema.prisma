@@ -50,6 +50,7 @@ model LaundryShop {
   address        String
   phone          String         @unique
   email          String         @unique
+  ratePerKg      Float
   assignedPGs    PGShopLink[]   @relation("AssignedPGs")
   laundryEntries LaundryEntry[]
   customers      Customer[]     @relation("CustomerLaundryShop")

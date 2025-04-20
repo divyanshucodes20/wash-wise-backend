@@ -3,23 +3,31 @@ import { getDashboardData,getDailyEarningsPGWise,
     getPGsByLaundryShop,
     getPendingPayments,getRecentOrders,getTodaysCollections,getUsersWithPG,
     searchOrders,dislinkPG,createNewCollection,getUserById,
-    getLaundryById
+    getLaundryById,checkLaundryLimit,markPaymentAsPaid,getDirectUsers,removeDirectUser,updatedLaundrySettings,newLaundryShop
  } from "../controllers/laundry.js"
 import { laundryOnly } from "../middlewares/auth.js";
 
 const router = express.Router();
 
-router.get("/dashboard/:id",laundryOnly,getDashboardData);
-router.get("/recent-orders/:id",laundryOnly,getRecentOrders);
-router.get("/todays-collections/:id",laundryOnly,getTodaysCollections);
-router.get("/pending-payments/:id",laundryOnly,getPendingPayments);
-router.get("/pgs/:id",laundryOnly,getPGsByLaundryShop);
-router.get("/users/:id",laundryOnly,getUsersWithPG);
+router.get("/dashboard",laundryOnly,getDashboardData);
+router.get("/recent-orders",laundryOnly,getRecentOrders);
+router.get("/todays-collections",laundryOnly,getTodaysCollections);
+router.get("/pending-payments",laundryOnly,getPendingPayments);
+router.get("/pgs",laundryOnly,getPGsByLaundryShop);
+router.get("/users",laundryOnly,getUsersWithPG);
 router.get("/user/:id",laundryOnly,getUserById);
-router.get("/search-orders/:id",laundryOnly,searchOrders);
-router.get("/daily-earnings/:id",laundryOnly,getDailyEarningsPGWise);
+router.get("/search-orders",laundryOnly,searchOrders);
+router.get("/daily-earnings",laundryOnly,getDailyEarningsPGWise);
 router.post("/dislink-pg",laundryOnly,dislinkPG);
 router.post("/create-collection",laundryOnly,createNewCollection);
+router.post("/check-laundry-limit",laundryOnly,checkLaundryLimit);
+router.put("/mark-payment",laundryOnly,markPaymentAsPaid);
+router.get("/direct-users",laundryOnly,getDirectUsers);
+router.put("/remove-direct-user/:id",laundryOnly,removeDirectUser);
+router.put("/update-laundry-settings",laundryOnly,updatedLaundrySettings);
+router.post("/new-laundry-shop",newLaundryShop);
+
+
 router.get("/:id",getLaundryById);
 
 
