@@ -2,7 +2,7 @@ import express from "express";
 import { getDashboardData,getDailyEarningsPGWise,
     getPGsByLaundryShop,
     getPendingPayments,getRecentOrders,getTodaysCollections,getUsersWithPG,
-    searchOrders,dislinkPG,createNewCollection,getUserById,
+    getLaundryOrders,dislinkPG,createNewCollection,getUserById,
     getLaundryById,checkLaundryLimit,markPaymentAsPaid,getDirectUsers,removeDirectUser,updatedLaundrySettings,newLaundryShop
  } from "../controllers/laundry.js"
 import { laundryOnly } from "../middlewares/auth.js";
@@ -16,7 +16,7 @@ router.get("/pending-payments",laundryOnly,getPendingPayments);
 router.get("/pgs",laundryOnly,getPGsByLaundryShop);
 router.get("/users",laundryOnly,getUsersWithPG);
 router.get("/user/:id",laundryOnly,getUserById);
-router.get("/search-orders",laundryOnly,searchOrders);
+router.get("/search-orders",laundryOnly,getLaundryOrders);
 router.get("/daily-earnings",laundryOnly,getDailyEarningsPGWise);
 router.post("/dislink-pg",laundryOnly,dislinkPG);
 router.post("/create-collection",laundryOnly,createNewCollection);

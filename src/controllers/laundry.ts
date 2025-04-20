@@ -3,6 +3,7 @@ import { TryCatch } from "../middlewares/error.js";
 import { startOfMonth, endOfMonth, eachDayOfInterval, format } from 'date-fns';
 import { LaundryItemType } from "../types/types.js";
 import { Request, Response } from "express";
+import { Prisma } from "@prisma/client";
 
 
 
@@ -337,71 +338,71 @@ export const dislinkPG = TryCatch(
   );
   
   // Show all users with PG info
-  export const getUsersWithPG = TryCatch(async (req: Request, res: Response) => {
-    const { page = '1', pageSize = '10' } = req.query;
-    const laundryShopId = req.query.id as string;
-    const currentPage = Number(page);
-    const size = Number(pageSize);
-  
-    // 1. Find all PGs assigned to this laundry shop
-    const pgLinks = await prisma.pGShopLink.findMany({
-      where: { laundryShopId },
-      select: { pgId: true }
-    });
-  
-    const linkedPGIds = pgLinks.map(link => link.pgId);
-  
-    // 2. Query customers who are:
-    //    - Either directly linked to this laundryShop
-    //    - OR belong to PGs that are assigned to this laundryShop
-    const [customers, totalCount] = await Promise.all([
-      prisma.customer.findMany({
-        skip: (currentPage - 1) * size,
-        take: size,
-        where: {
-          OR: [
-            { laundryEntries: { some: { laundryShopId } } },
-            { pgId: { in: linkedPGIds } }
-          ]
+export const getUsersWithPG = TryCatch(async (req: Request, res: Response) => {
+  const { page = '1', pageSize = '10', search = '' } = req.query;
+  const laundryShopId = req.query.id as string;
+  const currentPage = Number(page);
+  const size = Number(pageSize);
+  const searchQuery = String(search).trim();
+
+  // 1. Find all PGs assigned to this laundry shop
+  const pgLinks = await prisma.pGShopLink.findMany({
+    where: { laundryShopId },
+    select: { pgId: true }
+  });
+
+  const linkedPGIds = pgLinks.map(link => link.pgId);
+
+  // 2. Build common filters
+  const baseWhere: Prisma.CustomerWhereInput = {
+    OR: [
+      { laundryEntries: { some: { laundryShopId } } },
+      { pgId: { in: linkedPGIds } }
+    ],
+    ...(searchQuery && {
+      name: {
+        contains: searchQuery,
+        mode: Prisma.QueryMode.insensitive
+      }
+    })
+  };
+
+  const [customers, totalCount] = await Promise.all([
+    prisma.customer.findMany({
+      skip: (currentPage - 1) * size,
+      take: size,
+      where: baseWhere,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        roomNo: true,
+        pg: {
+          select: {
+            id: true,
+            name: true
+          }
         },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          phone: true,
-          roomNo: true,
-          pg: {
-            select: {
-              id: true,
-              name: true
-            }
-          },
-          laundryShop:{
-            select: {
-              id: true,
-              name: true
-            }
+        laundryShop: {
+          select: {
+            id: true,
+            name: true
           }
         }
-      }),
-  
-      prisma.customer.count({
-        where: {
-          OR: [
-            { laundryShopId },
-            { pgId: { in: linkedPGIds } }
-          ]
-        }
-      })
-    ]);
-  
-    return res.json({
-      data: customers,
-      totalCount,
-      currentPage,
-      totalPages: Math.ceil(totalCount / size)
-    }).status(200);
+      }
+    }),
+    prisma.customer.count({ where: baseWhere })
+  ]);
+
+  return res.status(200).json({
+    data: customers,
+    totalCount,
+    currentPage,
+    totalPages: Math.ceil(totalCount / size)
   });
+});
+
   
   
   
@@ -439,65 +440,7 @@ export const getUserById = TryCatch(
       return res.json(userDetails).status(200);
     }
   );
-  // Search Orders with Pagination
-  export const searchOrders = TryCatch(
-    async (req:Request, res:Response) => {
-      const { page = '1', pageSize = '10', searchQuery = '' } = req.query;
-  
-      const currentPage = Number(page);
-      const size = Number(pageSize);
-  
-      const orders = await prisma.laundryEntry.findMany({
-        where: {
-          laundryShopId: req.query.id as string,
-          OR: [
-            {
-              customer: {
-                name: {
-                  contains: searchQuery as string,
-                  mode: 'insensitive',
-                },
-              },
-            },
-            {
-              pg: {
-                name: {
-                  contains: searchQuery as string,
-                  mode: 'insensitive',
-                },
-              },
-            },
-          ],
-        },
-        skip: (currentPage - 1) * size,
-        take: size,
-        orderBy: {
-          dateCollected: 'desc',
-        },
-        include: {
-          customer: {
-            select: {
-              name: true,
-            },
-          },
-          pg: {
-            select: {
-              name: true,
-            },
-          },
-          payments: {
-            select: {
-              paid: true,
-              amount: true,
-              paidDate: true,
-            },
-          },
-        },
-      });
-  
-      return res.json(orders).status(200);
-    }
-  );
+
   // Create New Collection API
   export const createNewCollection = TryCatch(async (req:Request, res:Response) => {
     const {
@@ -660,31 +603,41 @@ export const getUserById = TryCatch(
       message: "Within monthly PG limit"
     });
   });
+
   export const getDirectUsers = TryCatch(
-    async (req:Request, res:Response) => {
-      const { page = '1', pageSize = '10' } = req.query;
+    async (req: Request, res: Response) => {
+      const { page = '1', pageSize = '10', search = '' } = req.query;
       const laundryShopId = req.query.id as string;
   
       const currentPage = Number(page);
       const size = Number(pageSize);
+      const searchQuery = String(search).trim();
+  
+      const whereCondition: Prisma.CustomerWhereInput = {
+        laundryEntries: {
+          some: { laundryShopId },
+        },
+        pgId: null,
+        ...(searchQuery && {
+          name: {
+            contains: searchQuery,
+            mode: Prisma.QueryMode.insensitive
+          }
+        })
+      };
   
       const [customers, totalCount] = await Promise.all([
         prisma.customer.findMany({
           skip: (currentPage - 1) * size,
           take: size,
-          where: {
-            laundryEntries: {
-              some: { laundryShopId },
-            },
-            pgId: null, // Only direct users (not linked to any PG)
-          },
+          where: whereCondition,
           select: {
             id: true,
             name: true,
             email: true,
             phone: true,
             roomNo: true,
-            laundryShop:{
+            laundryShop: {
               select: {
                 id: true,
                 name: true
@@ -692,23 +645,19 @@ export const getUserById = TryCatch(
             }
           },
         }),
-        prisma.customer.count({
-          where: {
-            laundryEntries: {
-              some: { laundryShopId },
-            },
-            pgId: null, // Only direct users (not linked to any PG)
-          },
-        }),
+        prisma.customer.count({ where: whereCondition }),
       ]);
   
-      return res.json({
+      return res.status(200).json({
         data: customers,
         totalCount,
         currentPage,
         totalPages: Math.ceil(totalCount / size),
-      }).status(200);
-    });
+      });
+    }
+  );
+  
+  
   export const removeDirectUser = TryCatch(
     async (req:Request, res:Response) => {
       const { id } = req.params;
@@ -785,4 +734,65 @@ export const getUserById = TryCatch(
         message: `Welcome, ${newLaundry.name}`,
       });
     });
+    export const getLaundryOrders = TryCatch(async (req: Request, res: Response) => {
+      const { page = "1", pageSize = "10", customerName, status, paymentStatus, pgName } = req.query;
+      const laundryShopId = req.query.laundryShopId as string;
+    
+      const currentPage = Number(page);
+      const size = Number(pageSize);
+    
+      const whereClause: any = {
+        laundryShopId,
+        customer: {
+          name: customerName
+            ? {
+                contains: customerName as string,
+                mode: "insensitive",
+              }
+            : undefined,
+        },
+        pg: pgName
+          ? {
+              name: {
+                contains: pgName as string,
+                mode: "insensitive",
+              },
+            }
+          : undefined,
+        deliveredDate: status === "delivered"
+          ? { not: null }
+          : status === "pending"
+          ? null
+          : undefined,
+        payments: paymentStatus
+          ? {
+              some: {
+                paid: paymentStatus === "paid",
+              },
+            }
+          : undefined,
+      };
+    
+      const [orders, totalCount] = await Promise.all([
+        prisma.laundryEntry.findMany({
+          skip: (currentPage - 1) * size,
+          take: size,
+          where: whereClause,
+          include: {
+            customer: true,
+            payments: true,
+            pg: true,
+          },
+        }),
+        prisma.laundryEntry.count({ where: whereClause }),
+      ]);
+    
+      return res.status(200).json({
+        data: orders,
+        totalCount,
+        currentPage,
+        totalPages: Math.ceil(totalCount / size),
+      });
+    });
+    
   
