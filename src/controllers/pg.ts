@@ -2,6 +2,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { TryCatch } from "../middlewares/error.js";
 import { Request, Response } from "express";
+import xlsx from "xlsx";
+import admin, { firestore } from "firebase-admin";
 
 export const getPGById = TryCatch(async (req: Request, res: Response) => {
   const pgId = req.params.id;
@@ -227,7 +229,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
     return res.status(200).json(updatedPG);
   });
   export const getRecentOrders= TryCatch(async (req: Request, res: Response) => {
-    const pgId= req.query.pgId as string;
+    const pgId= req.query.id as string;
     const orders= await prisma.laundryEntry.findMany({
       where: { pgId },
       orderBy: { createdAt: "desc" },
@@ -253,3 +255,215 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
       });
       return res.status(200).json(orders);
     });  
+    export const onboardUsersOfPg = TryCatch(async (req: Request, res: Response) => {
+      const pgId = req.query.id as string;
+      const filePath = req.file?.path as string;
+    
+      if (!pgId || !filePath) {
+        return res.status(400).json({ error: "PG ID or file missing" });
+      }
+    
+      const pg = await prisma.pG.findUnique({ where: { id: pgId } });
+      const pgShopLink = await prisma.pGShopLink.findFirst({
+        where: { pgId },
+        select: { laundryShopId: true },
+      });
+    
+      if (!pg) {
+        return res.status(404).json({ error: "PG not found" });
+      }
+    
+      const workbook = xlsx.readFile(filePath);
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    
+      interface Student {
+        name: string;
+        email: string;
+        phone: string;
+        roomNo: string;
+      }
+    
+      const students = xlsx.utils.sheet_to_json<Student>(sheet);
+      const defaultPassword = "washwise20";
+      const createdUids: string[] = [];
+    
+      try {
+        for (const student of students) {
+          const { name, email, phone, roomNo } = student;
+    
+          // Step 1: Create Firebase Auth User
+          const userRecord = await admin.auth().createUser({
+            email,
+            password: defaultPassword,
+            displayName: name,
+            phoneNumber: phone.startsWith("+") ? phone : `+91${phone}`,
+          });
+    
+          // Step 2: Store in Firestore
+          try {
+            await firestore().collection("users").doc(userRecord.uid).set({
+              name,
+              email,
+              phone,
+              roomNo,
+              pgId,
+              mustChangePassword: true,
+              createdAt: new Date(),
+            });
+          } catch (err) {
+            await admin.auth().deleteUser(userRecord.uid);
+            throw new Error(`Firestore failed for ${email}`);
+          }
+    
+          // Step 3: Store in your database
+          try {
+            await prisma.customer.create({
+              data: {
+                id: userRecord.uid,
+                name,
+                email,
+                phone,
+                roomNo,
+                pgId,
+                address: pg.address,
+                laundryShopId: pgShopLink?.laundryShopId,
+              },
+            });
+          } catch (err) {
+            await admin.auth().deleteUser(userRecord.uid);
+            await firestore().collection("users").doc(userRecord.uid).delete();
+            throw new Error(`Database failed for ${email}`);
+          }
+    
+          createdUids.push(userRecord.uid);
+        }
+    
+        res.status(200).json({ message: "All students onboarded successfully" });
+      } catch (err) {
+        for (const uid of createdUids) {
+          try {
+            await admin.auth().deleteUser(uid);
+            await firestore().collection("users").doc(uid).delete();
+            await prisma.customer.delete({ where: { id: uid } });
+          } catch (rollbackErr) {
+            console.error(`Failed to rollback for UID ${uid}:`, rollbackErr);
+          }
+        }
+    
+        res.status(500).json({ error: "Student onboarding failed, all rolled back" });
+      }
+    });
+    export const addSingleUserInPg = TryCatch(async (req: Request, res: Response) => {
+      const pgId = req.query.id as string;
+      const { name, email, phone, roomNo } = req.body;
+    
+      if (!pgId || !email || !name || !phone || !roomNo) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+    
+      const pg = await prisma.pG.findUnique({ where: { id: pgId } });
+      if (!pg) {
+        return res.status(404).json({ error: "PG not found" });
+      }
+    
+      const pgShopLink = await prisma.pGShopLink.findFirst({
+        where: { pgId },
+        select: { laundryShopId: true },
+      });
+    
+      const defaultPassword = "washwise20";
+    
+      try {
+        // Step 1: Firebase Auth
+        const userRecord = await admin.auth().createUser({
+          email,
+          password: defaultPassword,
+          displayName: name,
+          phoneNumber: phone.startsWith("+") ? phone : `+91${phone}`,
+        });
+    
+        // Step 2: Firestore
+        await firestore().collection("users").doc(userRecord.uid).set({
+          name,
+          email,
+          phone,
+          roomNo,
+          pgId,
+          mustChangePassword: true,
+          createdAt: new Date(),
+        });
+    
+        // Step 3: Prisma DB
+        await prisma.customer.create({
+          data: {
+            id: userRecord.uid,
+            name,
+            email,
+            phone,
+            roomNo,
+            pgId,
+            address: pg.address,
+            laundryShopId: pgShopLink?.laundryShopId,
+          },
+        });
+    
+        return res.status(200).json({ message: "User onboarded successfully" });
+      } catch (err: any) {
+        if (err.code === "auth/email-already-exists") {
+          return res.status(400).json({ error: "Email already exists" });
+        }
+        return res.status(500).json({ error: "User onboarding failed" });
+      }
+    });
+    export const removeUserFromPg = TryCatch(async (req: Request, res: Response) => {
+      const pgId = req.query.id as string;
+      const { userId } = req.body;
+    
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+    
+      try {
+        // Step 1: Delete from Firebase Auth
+        await admin.auth().deleteUser(userId);
+    
+        // Step 2: Delete from Firestore
+        await firestore().collection("users").doc(userId).delete();
+    
+        // Step 3: Delete from Prisma DB
+        await prisma.customer.delete({ where: { id: userId,pgId } });
+    
+        return res.status(200).json({ message: "User removed from PG successfully" });
+      } catch (err: any) {
+        return res.status(500).json({ error: "Failed to remove user", details: err.message });
+      }
+    });
+    export const newPg = TryCatch(async (req: Request, res: Response) => {
+      const { name, phone, email, address, allowedKgPerUserPerMonth,id } = req.body;
+    
+      if (!name || !phone || !email || !address || !allowedKgPerUserPerMonth||!id) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      const existingPG = await prisma.pG.findUnique({ where: { id } });
+      if (existingPG) {
+        return res.status(200).json({success:true,
+          message:"Welcome back!",
+          });
+      }
+      await prisma.pG.create({
+        data: {
+          id,
+          name,
+          phone,
+          email,
+          address,
+          allowedKgPerUserPerMonth,
+        },
+      });
+    
+      return res.status(201).json({
+        success:true,
+        message: "PG created successfully",
+      });
+    });
+    

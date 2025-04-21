@@ -3,7 +3,7 @@ import { getDashboardData,getDailyEarningsPGWise,
     getPGsByLaundryShop,
     getPendingPayments,getRecentOrders,getTodaysCollections,getUsersWithPG,
     getLaundryOrders,dislinkPG,createNewCollection,getUserById,
-    getLaundryById,checkLaundryLimit,markPaymentAsPaid,getDirectUsers,removeDirectUser,updatedLaundrySettings,newLaundryShop
+    getLaundryById,checkLaundryLimit,markPaymentAsPaid,getDirectUsers,removeDirectUser,updatedLaundrySettings,newLaundryShop,addSingleUserInLaundry,removeUserFromLaundry
  } from "../controllers/laundry.js"
 import { laundryOnly } from "../middlewares/auth.js";
 
@@ -26,6 +26,8 @@ router.get("/direct-users",laundryOnly,getDirectUsers);
 router.put("/remove-direct-user/:id",laundryOnly,removeDirectUser);
 router.put("/update-laundry-settings",laundryOnly,updatedLaundrySettings);
 router.post("/new-laundry-shop",newLaundryShop);
+router.post("/add-user",laundryOnly,addSingleUserInLaundry);
+router.post("/remove-user",laundryOnly,removeUserFromLaundry);
 
 
 router.get("/:id",getLaundryById);

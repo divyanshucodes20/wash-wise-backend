@@ -1,9 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import { TryCatch } from "../middlewares/error.js";
-import { startOfMonth, endOfMonth, eachDayOfInterval, format } from 'date-fns';
+import { startOfMonth, endOfMonth, eachDayOfInterval, format, add } from 'date-fns';
 import { LaundryItemType } from "../types/types.js";
 import { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
+import admin, { firestore } from "firebase-admin"
 
 
 
@@ -447,7 +448,6 @@ export const getUserById = TryCatch(
       customerId,
       pgId,
       totalKg,
-      notes,
       items = [],
       payment
     } = req.body;
@@ -462,7 +462,6 @@ export const getUserById = TryCatch(
         pgId,
         laundryShopId,
         totalKg,
-        notes,
         dateCollected: new Date(),
         laundryItems: {
           create: items.map((item: LaundryItemType) => ({
@@ -794,5 +793,76 @@ export const getUserById = TryCatch(
         totalPages: Math.ceil(totalCount / size),
       });
     });
+    export const addSingleUserInLaundry = TryCatch(async (req: Request, res: Response) => {
+          const laundryShopId = req.query.id as string;
+          const { name, email, phone, address,} = req.body;
+        
+          if (!email || !name || !phone || !address) {
+            return res.status(400).json({ error: "Missing required fields" });
+          }
+          const defaultPassword = "washwise20";
+        
+          try {
+            // Step 1: Firebase Auth
+            const userRecord = await admin.auth().createUser({
+              email,
+              password: defaultPassword,
+              displayName: name,
+              phoneNumber: phone.startsWith("+") ? phone : `+91${phone}`,
+            });
+        
+            // Step 2: Firestore
+            await firestore().collection("users").doc(userRecord.uid).set({
+              name,
+              email,
+              phone,
+              address,
+              mustChangePassword: true,
+              createdAt: new Date(),
+            });
+        
+            // Step 3: Prisma DB
+            await prisma.customer.create({
+              data: {
+                id: userRecord.uid,
+                name,
+                email,
+                phone,
+                address: address,
+                laundryShopId,
+              },
+            });
+        
+            return res.status(200).json({ message: "User onboarded successfully" });
+          } catch (err: any) {
+            if (err.code === "auth/email-already-exists") {
+              return res.status(400).json({ error: "Email already exists" });
+            }
+            return res.status(500).json({ error: "User onboarding failed" });
+          }
+        });
     
+        export const removeUserFromLaundry = TryCatch(async (req: Request, res: Response) => {
+          const laundryShopId = req.query.id as string;
+          const { userId } = req.body;
+        
+          if (!userId) {
+            return res.status(400).json({ error: "User ID is required" });
+          }
+        
+          try {
+            // Step 1: Delete from Firebase Auth
+            await admin.auth().deleteUser(userId);
+        
+            // Step 2: Delete from Firestore
+            await firestore().collection("users").doc(userId).delete();
+        
+            // Step 3: Delete from Prisma DB
+            await prisma.customer.delete({ where: { id: userId,laundryShopId } });
+        
+            return res.status(200).json({ message: "User removed from PG successfully" });
+          } catch (err: any) {
+            return res.status(500).json({ error: "Failed to remove user", details: err.message });
+          }
+        });
   

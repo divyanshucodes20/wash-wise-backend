@@ -34,11 +34,11 @@ model Customer {
   email          String         @unique
   phone          String         @unique
   pgId           String?
-  pg             PG?            @relation(fields: [pgId], references: [id])
+  pg             PG?            @relation(fields: [pgId], references: [id], onDelete: Cascade)
   roomNo         String?
   address        String?
   laundryShopId   String?
-  laundryShop    LaundryShop?   @relation("CustomerLaundryShop", fields: [laundryShopId], references: [id])
+  laundryShop    LaundryShop?   @relation("CustomerLaundryShop", fields: [laundryShopId], references: [id], onDelete: Cascade)
   laundryEntries LaundryEntry[]
   payments       Payment[]
   createdAt      DateTime       @default(now())
@@ -76,7 +76,6 @@ model LaundryEntry {
   totalKg         Float
   overLimit       Boolean       @default(false)
   extraCharge     Float         @default(0)
-  notes           String?
   laundryItems    LaundryItem[]
   payments        Payment[]
   createdAt      DateTime      @default(now())
@@ -101,7 +100,6 @@ model Payment {
   id              String        @id @default(uuid())
   amount          Float
   date            DateTime      @default(now())
-  notes           String?
   customerId      String
   laundryEntryId  String?
   laundryShopId   String
