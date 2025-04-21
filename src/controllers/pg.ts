@@ -226,4 +226,30 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
   
     return res.status(200).json(updatedPG);
   });
-  
+  export const getRecentOrders= TryCatch(async (req: Request, res: Response) => {
+    const pgId= req.query.pgId as string;
+    const orders= await prisma.laundryEntry.findMany({
+      where: { pgId },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+        include: {
+          customer: {
+            select: {
+              name: true,
+            },
+          },
+          pg: {
+            select: {
+              name: true,
+            },
+          },
+          payments: {
+            select: {
+              amount: true,
+              paidDate: true,
+            },
+          },
+        },
+      });
+      return res.status(200).json(orders);
+    });  
