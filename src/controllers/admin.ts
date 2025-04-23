@@ -20,3 +20,7 @@ export const getAllPGs=TryCatch(async (req:Request, res:Response) => {});
 export const getAllLaundryShops=TryCatch(async (req:Request, res:Response) => {});
 
 export const getAllOrders=TryCatch(async (req:Request, res:Response) => {});
+
+export const approvePg=TryCatch(async (req:Request, res:Response) => {});
+
+export const approveLaundryShop=TryCatch(async (req:Request, res:Response) => {});
