@@ -10,6 +10,8 @@ import { Resend } from 'resend';
 import contactRoutes from "./routes/contact.js";
 import laundryRouter from "./routes/laundry.js";
 import pgRouter from "./routes/pg.js";
+import userRouter from "./routes/user.js";
+import adminRouter from "./routes/admin.js";
 
 config({
   path: "./.env",
@@ -50,6 +52,8 @@ app.get("/", (req, res) => {
 // Using Routes
 app.use("/api/v1/laundry", laundryRouter);
 app.use("/api/v1/pg", pgRouter);
+app.use("/api/v1/user", userRouter);
+app.use("/api/v1/admin", adminRouter);
 
 app.use("/api/v1/contact", contactRoutes);
 

@@ -52,7 +52,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
 });
 
   export const getPGDashboardData = TryCatch(async (req: Request, res: Response) => {
-    const { pgId } = req.query;
+    const pgId  = req.query.id as string;
   
     if (!pgId) {
       return res.status(400).json({ message: 'pgId is required' });

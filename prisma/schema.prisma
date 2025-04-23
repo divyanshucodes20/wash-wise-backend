@@ -22,6 +22,7 @@ model PG {
   email                    String         @unique
   address                  String
   allowedKgPerUserPerMonth Int
+  isVerified             Boolean        @default(false)
   customers                Customer[]
   pgShopLinks              PGShopLink[]
   laundryEntries           LaundryEntry[] @relation("PGLaundryEntries")
@@ -51,6 +52,7 @@ model LaundryShop {
   phone          String         @unique
   email          String         @unique
   ratePerKg      Float
+  isVerified     Boolean        @default(false)
   assignedPGs    PGShopLink[]   @relation("AssignedPGs")
   laundryEntries LaundryEntry[]
   customers      Customer[]     @relation("CustomerLaundryShop")
