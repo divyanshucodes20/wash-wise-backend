@@ -97,7 +97,7 @@ export const getUserDashboardData = TryCatch(async (req: Request, res: Response)
     const userId = req.query.id as string;
     const { name, email, phone, address } = req.body;
   
-    const updatedUser = await prisma.customer.update({
+    await prisma.customer.update({
       where: { id: userId },
       data: {
         name,
@@ -107,6 +107,9 @@ export const getUserDashboardData = TryCatch(async (req: Request, res: Response)
       },
     });
   
-    res.status(200).json(updatedUser);
+    res.status(200).json({
+      message: 'User updated successfully',
+      success: true,
+    });
   });
   

@@ -334,7 +334,7 @@ export const dislinkPG = TryCatch(
         },
       });
   
-      return res.json({ message: 'PG successfully unlinked from Laundry Shop' }).status(200);
+      return res.json({ message: 'PG successfully unlinked from Laundry Shop',success:true }).status(200);
     }
   );
   
@@ -489,7 +489,7 @@ export const getUserById = TryCatch(
   
     res.status(201).json({
       message: "New laundry collection created",
-      laundryEntryId: laundryEntry.id
+      success: true,
     });
   });
   export const getLaundryById = TryCatch(
@@ -524,10 +524,10 @@ export const getUserById = TryCatch(
       return res.status(400).json({ message: "Payment already marked as paid" });
     }
     await prisma.payment.update({
-      where: { id: paymentId },
+      where: { id: paymentId,laundryShopId },
       data: { paid: true, paidDate: new Date() }
     });
-    return res.status(200).json({ message: "Payment marked as paid" });
+    return res.status(200).json({ message: "Payment marked as paid",success:true });
 
   })
   export const checkLaundryLimit = TryCatch(async (req: Request, res: Response) => {
@@ -675,7 +675,7 @@ export const getUserById = TryCatch(
         user.laundryShopId = null;
       }
   
-      return res.status(200).json({ message: "User removed successfully" });
+      return res.status(200).json({ message: "User removed successfully", success: true });
     });
   export const updatedLaundrySettings = TryCatch(
     async (req:Request, res:Response) => {
@@ -683,7 +683,7 @@ export const getUserById = TryCatch(
   
       const { phone, email, name, address,ratePerKg } = req.body;
   
-      const updatedLaundry = await prisma.laundryShop.update({
+      await prisma.laundryShop.update({
         where: {
           id:laundryShopId,
         },
@@ -696,7 +696,10 @@ export const getUserById = TryCatch(
         },
       });
   
-      return res.status(200).json(updatedLaundry);
+      return res.status(200).json({
+        message: "Laundry settings updated successfully",
+        success: true,
+      });
     }
   )
   export const newLaundryShop = TryCatch(
@@ -833,7 +836,7 @@ export const getUserById = TryCatch(
               },
             });
         
-            return res.status(200).json({ message: "User onboarded successfully" });
+            return res.status(200).json({ message: "User onboarded successfully", success: true });
           } catch (err: any) {
             if (err.code === "auth/email-already-exists") {
               return res.status(400).json({ error: "Email already exists" });
@@ -860,7 +863,7 @@ export const getUserById = TryCatch(
             // Step 3: Delete from Prisma DB
             await prisma.customer.delete({ where: { id: userId,laundryShopId } });
         
-            return res.status(200).json({ message: "User removed from PG successfully" });
+            return res.status(200).json({ message: "User removed from PG successfully", success: true });
           } catch (err: any) {
             return res.status(500).json({ error: "Failed to remove user", details: err.message });
           }

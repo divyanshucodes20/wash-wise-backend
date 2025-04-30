@@ -100,22 +100,22 @@ export const getAllUsers = TryCatch(async (req: Request, res: Response) => {
 export const approvePg = TryCatch(async (req: Request, res: Response) => {
     const pgId = req.query.id as string;
   
-    const pg = await prisma.pG.update({
+    await prisma.pG.update({
       where: { id: pgId },
       data: { isVerified: true },
     });
   
-    res.status(200).json({ message: "PG approved", pg });
+    res.status(200).json({ message: "PG approved", success: true});
   });
   
   export const approveLaundryShop = TryCatch(async (req: Request, res: Response) => {
     const shopId = req.query.id as string;
   
-    const shop = await prisma.laundryShop.update({
+    await prisma.laundryShop.update({
       where: { id: shopId },
       data: { isVerified: true },
     });
   
-    res.status(200).json({ message: "Laundry shop approved", shop });
+    res.status(200).json({ message: "Laundry shop approved", success: true});
   });
   

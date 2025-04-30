@@ -48,7 +48,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
     laundryServices: pgDetails?.pgShopLinks.map(link => link.laundryShop),
   };
 
-  return res.json(formatted);
+  return res.status(200).json(formatted);
 });
 
   export const getPGDashboardData = TryCatch(async (req: Request, res: Response) => {
@@ -215,7 +215,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
     const pgId = req.query.id as string;
     const { name, phone, email, address, allowedKgPerUserPerMonth } = req.body;
   
-    const updatedPG = await prisma.pG.update({
+    await prisma.pG.update({
       where: { id: pgId },
       data: {
         name,
@@ -226,7 +226,10 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
       },
     });
   
-    return res.status(200).json(updatedPG);
+    return res.status(200).json({
+      message: "PG updated successfully",
+      success: true,
+    });
   });
   export const getRecentOrders= TryCatch(async (req: Request, res: Response) => {
     const pgId= req.query.id as string;
@@ -338,7 +341,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
           createdUids.push(userRecord.uid);
         }
     
-        res.status(200).json({ message: "All students onboarded successfully" });
+        res.status(200).json({ message: "All students onboarded successfully", success: true });
       } catch (err) {
         for (const uid of createdUids) {
           try {
@@ -350,7 +353,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
           }
         }
     
-        res.status(500).json({ error: "Student onboarding failed, all rolled back" });
+        res.status(500).json({ error: "Student onboarding failed, all rolled back", success: false });
       }
     });
     export const addSingleUserInPg = TryCatch(async (req: Request, res: Response) => {
@@ -358,12 +361,12 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
       const { name, email, phone, roomNo } = req.body;
     
       if (!pgId || !email || !name || !phone || !roomNo) {
-        return res.status(400).json({ error: "Missing required fields" });
+        return res.status(400).json({ error: "Missing required fields", success: false });
       }
     
       const pg = await prisma.pG.findUnique({ where: { id: pgId } });
       if (!pg) {
-        return res.status(404).json({ error: "PG not found" });
+        return res.status(404).json({ error: "PG not found",success: false });
       }
     
       const pgShopLink = await prisma.pGShopLink.findFirst({
@@ -407,12 +410,12 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
           },
         });
     
-        return res.status(200).json({ message: "User onboarded successfully" });
+        return res.status(200).json({ message: "User onboarded successfully", success: true });
       } catch (err: any) {
         if (err.code === "auth/email-already-exists") {
           return res.status(400).json({ error: "Email already exists" });
         }
-        return res.status(500).json({ error: "User onboarding failed" });
+        return res.status(500).json({ error: "User onboarding failed", success: false,});
       }
     });
     export const removeUserFromPg = TryCatch(async (req: Request, res: Response) => {
@@ -433,7 +436,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
         // Step 3: Delete from Prisma DB
         await prisma.customer.delete({ where: { id: userId,pgId } });
     
-        return res.status(200).json({ message: "User removed from PG successfully" });
+        return res.status(200).json({ message: "User removed from PG successfully",success:true });
       } catch (err: any) {
         return res.status(500).json({ error: "Failed to remove user", details: err.message });
       }
