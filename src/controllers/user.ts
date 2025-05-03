@@ -112,4 +112,20 @@ export const getUserDashboardData = TryCatch(async (req: Request, res: Response)
       success: true,
     });
   });
+export const loginUser = TryCatch(async (req: Request, res: Response) => {
+  const userid= req.query.id as string;
+  const user = await prisma.customer.findUnique({
+    where: { id: userid },
+    include: {
+      pg: true,
+      laundryShop: true,
+    },
+  });
+  if (!user) return res.status(404).json({ message: 'User not found' });
+  res.status(200).json({
+    success: true,
+    message: `Welcome back ${user.name}`,
+    user
+  });  
+});
   

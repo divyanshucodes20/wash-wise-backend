@@ -3,3 +3,5 @@
 /dist
 
 .env
+
+washwise_firebase_key.json

@@ -12,9 +12,13 @@ import laundryRouter from "./routes/laundry.js";
 import pgRouter from "./routes/pg.js";
 import userRouter from "./routes/user.js";
 import adminRouter from "./routes/admin.js";
+import admin from "firebase-admin";
 
 config({
   path: "./.env",
+});
+admin.initializeApp({
+  credential: admin.credential.cert("./washwise_firebase_key.json"),
 });
 export const adminGmail = process.env.GMAIL_USER;
 const port = process.env.PORT || 4000;
