@@ -13,7 +13,7 @@ router.get("/recent-orders",pgOnly,getRecentOrders);
 router.post("/onboard-users",pgOnly,onboardUsersOfPg);
 router.post("/add-user",pgOnly,addSingleUserInPg);
 router.post("/remove-user",pgOnly,removeUserFromPg);
-router.post("/new",pgOnly,newPg);
+router.post("/new",newPg);
 router.get("/:id",getPGById);
 
 
