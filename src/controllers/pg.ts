@@ -451,9 +451,10 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
       if (existingPG) {
         return res.status(200).json({success:true,
           message:"Welcome back!",
+          pg: existingPG,
           });
       }
-      await prisma.pG.create({
+      const newpg=await prisma.pG.create({
         data: {
           id,
           name,
@@ -467,6 +468,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
       return res.status(201).json({
         success:true,
         message: "PG created successfully",
+        pg: newpg,
       });
     });
     

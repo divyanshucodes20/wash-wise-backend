@@ -716,6 +716,7 @@ export const getUserById = TryCatch(
         return res.status(200).json({
           success: true,
           message: `Welcome, ${existingLaundry.name}`,
+          laundry: existingLaundry,
       });
       }
 
@@ -734,6 +735,7 @@ export const getUserById = TryCatch(
       return res.status(201).json({
         success: true,
         message: `Welcome, ${newLaundry.name}`,
+        laundry: newLaundry,
       });
     });
     export const getLaundryOrders = TryCatch(async (req: Request, res: Response) => {

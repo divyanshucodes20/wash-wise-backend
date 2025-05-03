@@ -25,7 +25,7 @@ router.put("/mark-payment",laundryOnly,markPaymentAsPaid);
 router.get("/direct-users",laundryOnly,getDirectUsers);
 router.put("/remove-direct-user/:id",laundryOnly,removeDirectUser);
 router.put("/update-laundry-settings",laundryOnly,updatedLaundrySettings);
-router.post("/new-laundry-shop",newLaundryShop);
+router.post("/new",newLaundryShop);
 router.post("/add-user",laundryOnly,addSingleUserInLaundry);
 router.post("/remove-user",laundryOnly,removeUserFromLaundry);
 
