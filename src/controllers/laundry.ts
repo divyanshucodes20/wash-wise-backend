@@ -4,7 +4,7 @@ import { startOfMonth, endOfMonth, eachDayOfInterval, format, add } from 'date-f
 import { LaundryItemType } from "../types/types.js";
 import { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
-import admin, { firestore } from "firebase-admin"
+import admin from "firebase-admin"
 
 
 
@@ -815,7 +815,7 @@ export const getUserById = TryCatch(
             });
         
             // Step 2: Firestore
-            await firestore().collection("users").doc(userRecord.uid).set({
+            await admin.firestore().collection("users").doc(userRecord.uid).set({
               name,
               email,
               phone,
@@ -858,7 +858,7 @@ export const getUserById = TryCatch(
             await admin.auth().deleteUser(userId);
         
             // Step 2: Delete from Firestore
-            await firestore().collection("users").doc(userId).delete();
+            await admin.firestore().collection("users").doc(userId).delete();
         
             // Step 3: Delete from Prisma DB
             await prisma.customer.delete({ where: { id: userId,laundryShopId } });

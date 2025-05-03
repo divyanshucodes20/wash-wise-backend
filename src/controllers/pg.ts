@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import { TryCatch } from "../middlewares/error.js";
 import { Request, Response } from "express";
 import xlsx from "xlsx";
-import admin, { firestore } from "firebase-admin";
+import admin from "firebase-admin";
 
 export const getPGById = TryCatch(async (req: Request, res: Response) => {
   const pgId = req.params.id;
@@ -304,7 +304,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
     
           // Step 2: Store in Firestore
           try {
-            await firestore().collection("users").doc(userRecord.uid).set({
+            await admin.firestore().collection("users").doc(userRecord.uid).set({
               name,
               email,
               phone,
@@ -334,7 +334,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
             });
           } catch (err) {
             await admin.auth().deleteUser(userRecord.uid);
-            await firestore().collection("users").doc(userRecord.uid).delete();
+            await admin.firestore().collection("users").doc(userRecord.uid).delete();
             throw new Error(`Database failed for ${email}`);
           }
     
@@ -346,7 +346,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
         for (const uid of createdUids) {
           try {
             await admin.auth().deleteUser(uid);
-            await firestore().collection("users").doc(uid).delete();
+            await admin.firestore().collection("users").doc(uid).delete();
             await prisma.customer.delete({ where: { id: uid } });
           } catch (rollbackErr) {
             console.error(`Failed to rollback for UID ${uid}:`, rollbackErr);
@@ -386,7 +386,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
         });
     
         // Step 2: Firestore
-        await firestore().collection("users").doc(userRecord.uid).set({
+        await admin.firestore().collection("users").doc(userRecord.uid).set({
           name,
           email,
           phone,
@@ -431,7 +431,7 @@ export const getPGById = TryCatch(async (req: Request, res: Response) => {
         await admin.auth().deleteUser(userId);
     
         // Step 2: Delete from Firestore
-        await firestore().collection("users").doc(userId).delete();
+        await admin.firestore().collection("users").doc(userId).delete();
     
         // Step 3: Delete from Prisma DB
         await prisma.customer.delete({ where: { id: userId,pgId } });
