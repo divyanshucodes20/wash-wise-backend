@@ -1,6 +1,6 @@
 import express from "express";
 import { adminOnly } from "../middlewares/auth.js";
-import { approveLaundryShop, approvePg, getAdminDashboardData, getAdminRecentLaundryShops, getAdminRecentOrders, getAdminRecentPGs, getAdminRecentUsers, getAllLaundryShops, getAllOrders, getAllPGs, getAllUsers } from "../controllers/admin.js";
+import { approveLaundryShop, approvePg, getAdminDashboardData, getAdminRecentLaundryShops, getAdminRecentOrders, getAdminRecentPGs, getAdminRecentUsers, getAllLaundryShops, getAllOrders, getAllPGs, getAllUsers, newAdmin } from "../controllers/admin.js";
 
 
 
@@ -17,6 +17,7 @@ router.get("/recent-pgs",adminOnly,getAdminRecentPGs);
 router.get("/recent-laundry-shops",adminOnly,getAdminRecentLaundryShops);
 router.put("/approve-pg/",adminOnly,approvePg);
 router.put("/approve-laundry-shop/",adminOnly,approveLaundryShop);
+router.post("/new",adminOnly,newAdmin);
 
 
 export default router;

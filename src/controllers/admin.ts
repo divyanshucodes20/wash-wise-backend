@@ -118,4 +118,15 @@ export const approvePg = TryCatch(async (req: Request, res: Response) => {
   
     res.status(200).json({ message: "Laundry shop approved", success: true});
   });
+  export const newAdmin = TryCatch(async (req: Request, res: Response) => {
+    const { email,name,id} = req.body;
+    const admin = await prisma.admin.create({
+      data: {
+        email,
+        name,
+        id,
+      },
+    });
+    res.status(201).json({ message: "Admin created", success: true, admin });
+  });
   
